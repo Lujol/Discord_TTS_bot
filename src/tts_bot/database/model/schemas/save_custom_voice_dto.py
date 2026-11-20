@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
-from src.model.vo import VoiceProvider
+from tts_bot.model.vo import VoiceProvider
 from src import settings
 
 class SaveCustomVoiceDTO(BaseModel):

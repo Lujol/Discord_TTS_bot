@@ -1,11 +1,11 @@
 import discord
 
 from typing import Any
-from src.model.dto import PageRequest, PageResponse, VoiceInfoDTO ,UserSettingsReq
-from src.model.vo import VoiceType,  VoiceGender, VoiceLanguage
-from src.ui.enum_select import EnumSelect
-from src.ui.page_view_interface import PaginationView
-from src.ui.page_button import NextPageButton, PrevPageButton, PageInfo
+from tts_bot.model.dto import PageRequest, PageResponse, VoiceInfoDTO ,UserSettingsReq
+from tts_bot.model.vo import VoiceType,  VoiceGender, VoiceLanguage
+from tts_bot.ui.enum_select import EnumSelect
+from tts_bot.ui.page_view_interface import PaginationView
+from tts_bot.ui.page_button import NextPageButton, PrevPageButton, PageInfo
 
     
 class VoiceSettingView(PaginationView):

@@ -1,9 +1,9 @@
 import discord
-from src.ui.page_view_interface import PaginationView
-from src.model.dto import UserRecordingDTO, PageResponse
-from src.model.vo import Playing_State 
-from src.ui.page_button import NextPageButton, PrevPageButton, PageInfo
-from src.core import audio_manager
+from tts_bot.ui.page_view_interface import PaginationView
+from tts_bot.model.dto import UserRecordingDTO, PageResponse
+from tts_bot.model.vo import Playing_State 
+from tts_bot.ui.page_button import NextPageButton, PrevPageButton, PageInfo
+from tts_bot.core import audio_manager
 
 class RecordingView(PaginationView):
     def __init__(self,recording_list :PageResponse , get_data, selected):

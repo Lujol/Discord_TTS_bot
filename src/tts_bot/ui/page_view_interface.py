@@ -1,5 +1,5 @@
 import discord
-from src.model.dto import PageRequest ,PageResponse
+from tts_bot.model.dto import PageRequest ,PageResponse
 
 
 class PaginationView(discord.ui.View):

@@ -13,7 +13,7 @@ class Config:
     # 프로젝트 루트 경로. env 에는 해당 파일 명만 
     BASE_DIR = Path(__file__).resolve().parent.parent
     DATA_DIR = BASE_DIR / "data"
-    DATA_DIR.mkdir(exist_ok=True)
+    
     
     # 구글은 키 파일의 경로를 사용
     google_key_name = os.getenv('GOOGLE_KEY', "google_key.json")
@@ -39,8 +39,8 @@ class Config:
     TARGET_CHANNEL_PATH = str(DATA_DIR / target_channel_list)
     
     RECORD_DIR = DATA_DIR / "record_data"
-    # 없을 시 생성
-    RECORD_DIR.mkdir(exist_ok=True)
+
+    
     # 사용 시 str로 사용하기 위함
     RECORD_DIR_STR = str(RECORD_DIR)
     
@@ -51,7 +51,7 @@ class Config:
     LOG_LEVEL = os.getenv("LOG_LEVEL", 'INFO')
     # 로그 폴더 
     LOG_DIR = BASE_DIR / "logs"
-    LOG_DIR.mkdir(exist_ok=True)
+    
     # 로그 파일
     LOG_FILE = LOG_DIR / "log_event.log"
     LOG_FILE.touch(exist_ok=True)

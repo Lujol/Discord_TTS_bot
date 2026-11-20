@@ -1,0 +1,63 @@
+import discord
+import os
+from discord.ext import commands
+from .log import get_logger
+from tts_bot.common import settings
+from .setup import Container, build_container
+
+
+class TTSBot(commands.Bot):
+    def __init__(self, container: Container):
+        intents = discord.Intents.default()
+        intents.message_content = True 
+        
+        self.logger = get_logger(__name__)
+        
+        super().__init__(
+            command_prefix="!",  
+            intents=intents,
+            help_command=None   
+        )
+        
+        # 의존성 주입을 위함.
+        # cog 생성시에는 Bot 객체만을 인자로 받는데(setup(bot)), 이를 우회하기 위해 Bot객체 내에 컨테이너를 넣어 전달하는 방식 
+        self.container = container
+        
+            
+    async def setup_hook(self):
+        
+        await self.load_extensions()
+
+        self.logger.info("test server : 슬래시 커맨드 동기화 진행 중.. ")
+        
+        if settings.TEST_SERVER_Id:
+            test_guild = discord.Object(id=settings.TEST_SERVER_Id)
+                    
+            self.tree.copy_global_to(guild=test_guild)
+            
+            await self.tree.sync(guild=test_guild)
+            
+        else:            
+            self.logger.error("환경변수에 TEST_SERVER_Id가 없습니다! .env 파일을 확인하세요.")
+            
+        self.logger.info("test server : 슬래시 커맨드 동기화 완료 ")
+        
+
+        
+        # 전역 동기화 (전체 서버 적용, 디스코드 캐시 때문에 최대 1시간 소요될 수 있음)
+        self.logger.info("all server : 슬래시 커맨드 동기화 진행 중.. ")
+        await self.tree.sync() 
+        self.logger.info("all server : 슬래시 커맨드 동기화 완료 ")
+
+    #  봇이 성공적으로 디스코드에 연결되었을 때
+    async def on_ready(self):
+        # 봇 상태 메시지 설정
+        await self.change_presence(activity=discord.Game(name="TTS 봇"))
+
+    async def load_extensions(self):
+        for filename in os.listdir('tts_bot/cogs'):
+            if filename.endswith('.py'):
+                extension = 'tts_bot.cogs.' + filename[:-3]
+                self.logger.info(f"{extension} 모듈을 불러왔습니다.")
+                await self.load_extension(extension)
+            

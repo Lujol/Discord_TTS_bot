@@ -4,13 +4,13 @@ from discord.ext import commands
 from pathlib import Path
 import asyncio
 
-from src.core import elevenlabs_ivc_manager, recording_repository, voice_repository
-from src.ui import TrainPagedView
-from src.model.dto import PageRequest, PageResponse, SaveCustomVoiceDTO
-from src.model.vo import VoiceProvider
+from tts_bot.core import elevenlabs_ivc_manager, recording_repository, voice_repository
+from tts_bot.ui import TrainPagedView
+from tts_bot.model.dto import PageRequest, PageResponse, SaveCustomVoiceDTO
+from tts_bot.model.vo import VoiceProvider
 from src import settings, toast, get_logger
 
-class TTSTrainManager(commands.Cog):
+class TTSTrainCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.ivc_manager = elevenlabs_ivc_manager
@@ -115,4 +115,4 @@ class TTSTrainManager(commands.Cog):
         return res
     
 async def setup(bot):
-    await bot.add_cog(TTSTrainManager(bot))
+    await bot.add_cog(TTSTrainCog(bot))

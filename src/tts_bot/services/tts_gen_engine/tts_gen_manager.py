@@ -1,13 +1,13 @@
-from src.tts_gen_engine import GoogleTTSClient, ElevenlabsTTSClient, BaseClient
+from tts_bot.tts_gen_engine import GoogleTTSClient, ElevenlabsTTSClient, BaseClient
 
-from src.model.dto import UserSettingsDTO, VoiceInfoDTO
-from src.model.vo import VoiceType, VoiceProvider
+from tts_bot.model.dto import UserSettingsDTO, VoiceInfoDTO
+from tts_bot.model.vo import VoiceType, VoiceProvider
 
 class TTSManager:
     
     def __init__(self, google_key_path : str, elevenlabs_key :str):
         
-        from src.core import voice_repository
+        from tts_bot.core import voice_repository
         
         self.provider :dict[VoiceProvider, BaseClient] = {
             VoiceProvider.GOOGLE: GoogleTTSClient(key_path= google_key_path),

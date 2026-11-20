@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 from typing import Optional
 from src import settings
-from src.model.vo import Meridiem
+from tts_bot.model.vo import Meridiem
 
 class PartyInfoDTO(BaseModel):
     game:str

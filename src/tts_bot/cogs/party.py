@@ -4,11 +4,11 @@ from discord.ext import commands
 from datetime import datetime, timedelta
 
 from src import toast, get_logger
-from src.ui import PartyView
-from src.model.dto import PartyInfoDTO
-from src.model.vo import Meridiem
+from tts_bot.ui import PartyView
+from tts_bot.model.dto import PartyInfoDTO
+from tts_bot.model.vo import Meridiem
 
-class PartyManager(commands.Cog):
+class PartyCog(commands.Cog):
     
     def __init__(self, bot):
         self.bot = bot
@@ -68,4 +68,4 @@ class PartyManager(commands.Cog):
         # view.message = await interaction.original_response()
         
 async def setup(bot):
-    await bot.add_cog(PartyManager(bot))
+    await bot.add_cog(PartyCog(bot))

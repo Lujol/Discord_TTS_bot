@@ -4,12 +4,12 @@ from typing import cast, Optional
 from discord import app_commands
 from discord.ext import commands
 import re
-from src.common import toast
-from src.core import channel_repository,setting_repository,tts_manager, audio_manager
+from tts_bot.common import toast
+from tts_bot.core import channel_repository,setting_repository,tts_manager, audio_manager
 
-from src.model.dto import UserSettingsDTO
+from tts_bot.model.dto import UserSettingsDTO
 
-class MessageManager(commands.Cog):
+class MessageCog(commands.Cog):
     def __init__(self, bot):
         self.bot  = bot
         self.channel_repository = channel_repository
@@ -80,4 +80,4 @@ class MessageManager(commands.Cog):
         return audio_binary, final_speed
 
 async def setup(bot):
-    await bot.add_cog(MessageManager(bot))
+    await bot.add_cog(MessageCog(bot))

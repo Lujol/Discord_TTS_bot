@@ -2,9 +2,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from src import toast
-from src.core import info_repository
+from tts_bot.core import info_repository
 
-class InfoManager(commands.Cog):
+class InfoCog(commands.Cog):
     
     def __init__(self, bot):
         self.bot : commands.Bot = bot
@@ -39,4 +39,4 @@ class InfoManager(commands.Cog):
         await interaction.response.send_message(embed=embed)
         
 async def setup(bot):
-    await bot.add_cog(InfoManager(bot))
+    await bot.add_cog(InfoCog(bot))

@@ -3,12 +3,12 @@ from discord import app_commands
 from discord.ext import commands
 
 from src import toast
-from src.core import voice_repository, setting_repository
-from src.ui import VoiceSettingView 
-from src.model.dto import PageRequest, PageResponse, UserSettingsReq, UserSpeedReq
-from src.model.vo import VoiceType
+from tts_bot.core import voice_repository, setting_repository
+from tts_bot.ui import VoiceSettingView 
+from tts_bot.model.dto import PageRequest, PageResponse, UserSettingsReq, UserSpeedReq
+from tts_bot.model.vo import VoiceType
 
-class VoiceSelectManager(commands.Cog):
+class VoiceSelectCog(commands.Cog):
     
     def __init__(self, bot):
         self.bot = bot
@@ -60,4 +60,4 @@ class VoiceSelectManager(commands.Cog):
         await toast(messege=f"설정이 완료 되었습니다!", interaction= interaction)
         
 async def setup(bot):
-    await bot.add_cog(VoiceSelectManager(bot))
+    await bot.add_cog(VoiceSelectCog(bot))

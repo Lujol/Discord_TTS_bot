@@ -5,8 +5,8 @@ import os
 import datetime
         
 from .db_interface import ChannelRepository, SettingRepository, VoiceRepository, RecordingRepository, InfoRepository
-from src.model.dto import UserSettingsDTO, VoiceInfoDTO, PageResponse,PageRequest, UserRecordingDTO, SaveCustomVoiceDTO,  UserSettingsReq, UserSpeedReq
-from src.model.vo import VoiceGender, VoiceLanguage, VoiceType
+from tts_bot.model.dto import UserSettingsDTO, VoiceInfoDTO, PageResponse,PageRequest, UserRecordingDTO, SaveCustomVoiceDTO,  UserSettingsReq, UserSpeedReq
+from tts_bot.model.vo import VoiceGender, VoiceLanguage, VoiceType
 from src import apply_filter_and_sort, paging, get_logger
 
 

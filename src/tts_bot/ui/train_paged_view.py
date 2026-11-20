@@ -1,7 +1,7 @@
 import discord
-from src.ui.page_view_interface import PaginationView
-from src.model.dto import UserRecordingDTO, PageResponse
-from src.ui.page_button import NextPageButton, PrevPageButton, PageInfo
+from tts_bot.ui.page_view_interface import PaginationView
+from tts_bot.model.dto import UserRecordingDTO, PageResponse
+from tts_bot.ui.page_button import NextPageButton, PrevPageButton, PageInfo
 
 class TrainPagedView(PaginationView):
     def __init__(self,recording_list :PageResponse , get_data, selected):

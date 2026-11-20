@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from src.model.dto import UserSettingsDTO, VoiceInfoDTO, PageRequest, PageResponse, SaveCustomVoiceDTO,  UserSettingsReq, UserSpeedReq
+from tts_bot.model.dto import UserSettingsDTO, VoiceInfoDTO, PageRequest, PageResponse, SaveCustomVoiceDTO,  UserSettingsReq, UserSpeedReq
 
 class ChannelRepository(ABC):
     

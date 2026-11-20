@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api *)",
+      "Bash(curl -s \"https://api.github.com/repos/python-discord/bot/git/trees/main?recursive=1\")"
+    ]
+  }
+}

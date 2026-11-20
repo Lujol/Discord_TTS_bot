@@ -2,8 +2,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from src import toast
+from tts_bot.core import TTSBot
 
-class ExitManager(commands.Cog):
+
+class ExitCog(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
@@ -35,5 +37,7 @@ class ExitManager(commands.Cog):
         await vc.disconnect(force= False)
         return await toast("연결 종료", interaction) 
     
-async def setup(bot):
-    await bot.add_cog(ExitManager(bot))
+async def setup(bot: TTSBot):
+    c = bot.container
+    
+    await bot.add_cog(ExitCog(bot))

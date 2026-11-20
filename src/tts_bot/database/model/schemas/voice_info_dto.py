@@ -1,7 +1,7 @@
 from discord import SelectOption
 from pydantic import BaseModel
 from typing import Optional
-from src.model.vo import VoiceProvider, VoiceLanguage, VoiceGender
+from tts_bot.model.vo import VoiceProvider, VoiceLanguage, VoiceGender
 
 class VoiceInfoDTO(BaseModel):
     label: Optional[str] = None

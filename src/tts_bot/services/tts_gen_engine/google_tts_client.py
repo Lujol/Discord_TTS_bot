@@ -1,7 +1,7 @@
 from google.cloud import texttospeech
-from src.tts_gen_engine import BaseClient
-from src.model.dto import VoiceInfoDTO
-from src.model.vo import VoiceGender,VoiceLanguage
+from tts_bot.tts_gen_engine import BaseClient
+from tts_bot.model.dto import VoiceInfoDTO
+from tts_bot.model.vo import VoiceGender,VoiceLanguage
 from src import get_logger
 
 class GoogleTTSClient(BaseClient):

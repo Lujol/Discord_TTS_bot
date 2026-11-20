@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from src.model.dto import UserSettingsDTO, VoiceInfoDTO
+from tts_bot.model.dto import UserSettingsDTO, VoiceInfoDTO
 
 class BaseClient(ABC):
     @abstractmethod

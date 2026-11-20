@@ -8,13 +8,13 @@ from pathlib import Path
 from typing import cast, Optional
 
 from src import toast, settings
-from src.record import MultiTrackWavSink
-from src.ui import RecordView ,RecordingView
-from src.model.dto import PageRequest, PageResponse
-from src.core import recording_repository, audio_manager
+from tts_bot.record import MultiTrackWavSink
+from tts_bot.ui import RecordView ,RecordingView
+from tts_bot.model.dto import PageRequest, PageResponse
+from tts_bot.core import recording_repository, audio_manager
 from src import get_logger
 
-class RecordManager(commands.Cog):
+class RecordCog(commands.Cog):
     
     def __init__(self, bot):
         self.bot = bot
@@ -185,4 +185,4 @@ class RecordManager(commands.Cog):
     
     
 async def setup(bot):
-    await bot.add_cog(RecordManager(bot))
+    await bot.add_cog(RecordCog(bot))

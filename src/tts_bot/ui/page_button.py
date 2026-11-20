@@ -1,6 +1,6 @@
 from typing import Any
-from src.ui.page_view_interface import PaginationView
-from src.model.dto import PageResponse
+from tts_bot.ui.page_view_interface import PaginationView
+from tts_bot.model.dto import PageResponse
 import discord
 
 class PrevPageButton(discord.ui.Button):

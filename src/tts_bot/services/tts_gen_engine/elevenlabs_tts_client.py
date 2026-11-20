@@ -1,7 +1,7 @@
 from elevenlabs.client import ElevenLabs
 from elevenlabs.play import play
-from src.model.dto import VoiceInfoDTO
-from src.tts_gen_engine import BaseClient
+from tts_bot.model.dto import VoiceInfoDTO
+from tts_bot.tts_gen_engine import BaseClient
 import asyncio
 from src import get_logger
 

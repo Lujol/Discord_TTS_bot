@@ -1,8 +1,8 @@
 from discord.ui import UserSelect,Item, LayoutView, TextDisplay, Container, Button, ActionRow, Modal
 import discord
 from typing import cast
-from src.model.dto import PartyInfoDTO
-from src.model.vo import Meridiem
+from tts_bot.model.dto import PartyInfoDTO
+from tts_bot.model.vo import Meridiem
 from src import toast
 
 class PartyView(LayoutView):

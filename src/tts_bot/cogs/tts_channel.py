@@ -1,11 +1,11 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
-from src.repository import ChannelRepository
+from tts_bot.repository import ChannelRepository
 from src import toast
-from src.core import channel_repository
+from tts_bot.core import channel_repository
 
-class TTSChannelManager(commands.Cog):
+class TTSChannelCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.db :ChannelRepository = channel_repository
@@ -61,4 +61,4 @@ class TTSChannelManager(commands.Cog):
             await toast("TTS채널로 등록되어 있지 않습니다.", interaction)
             
 async def setup(bot):
-    await bot.add_cog(TTSChannelManager(bot))
+    await bot.add_cog(TTSChannelCog(bot))

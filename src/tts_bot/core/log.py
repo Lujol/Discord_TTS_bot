@@ -1,5 +1,5 @@
 import logging
-from src import settings 
+from tts_bot.common import settings 
 from discord.utils import setup_logging
 
 def setting_logs():
