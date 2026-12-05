@@ -5,7 +5,7 @@ description = ""
 authors = [
     {name = "Lujol"}
 ]
-requires-python = "^3.11"
+requires-python = ">=3.11,<4.0"
 
 dependencies = [
     "celery (>=5.6.2,<6.0.0)",
@@ -28,3 +28,17 @@ package-mode = false
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+src = ["src"]                      
+
+[tool.ruff.lint]
+extend-select = ["I"]              
+
+[tool.ruff.lint.isort]
+known-first-party = ["tts_bot"]
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.17.6,<0.18.0)"
+]

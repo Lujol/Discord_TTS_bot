@@ -1,3 +1,3 @@
-from .log import setting_logs,get_logger
+from ..common.log import get_logger, setting_logs
 from .bot import TTSBot
 from .setup import build_container

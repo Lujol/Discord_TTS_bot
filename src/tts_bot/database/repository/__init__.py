@@ -1,14 +1,27 @@
-from .db_interface import ChannelRepository, SettingRepository, VoiceRepository , RecordingRepository, InfoRepository
+from .db_interface import (
+           ChannelRepository,
+           InfoRepository,
+           RecordingRepository,
+           SettingRepository,
+           VoiceRepository,
+)
+from .json_repo import (
+           JsonChannelRepository,
+           JsonInfoRepository,
+           JsonRecordingRepository,
+           JsonSettingRepository,
+           JsonVoiceRepository,
+)
 
-from .json_repo import JsonChannelRepository, JsonSettingRepository, JsonVoiceRepository, JsonRecordingRepository, JsonInfoRepository
-
-__all__ = ["ChannelRepository", 
-           "SettingRepository", 
-           "VoiceRepository",
-           "RecordingRepository",
+__all__ = [
+           "ChannelRepository",
            "InfoRepository",
            "JsonChannelRepository",
+           "JsonInfoRepository",
+           "JsonRecordingRepository",
            "JsonSettingRepository",
            "JsonVoiceRepository",
-           "JsonRecordingRepository",
-           "JsonInfoRepository"]
+           "RecordingRepository",
+           "SettingRepository",
+           "VoiceRepository",
+]

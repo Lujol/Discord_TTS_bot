@@ -1,9 +1,13 @@
 from dataclasses import dataclass
-from tts_bot.common import Config
+
+from tts_bot.common import AudioManager
+from tts_bot.common.config import Config
 from tts_bot.database.repository import *
-from tts_bot.services.tts_gen_engine import TTSManager
-from tts_bot.services.tts_train import ElevenlabsIVCManager
-from tts_bot.services.audio_player import AudioManager
+from tts_bot.tts_gen.service.tts_gen_engine import TTSManager
+from tts_bot.tts_gen.service.tts_gen_service import TTSGenService
+from tts_bot.tts_train.service import RecordService
+from tts_bot.tts_train.service.tts_train import ElevenlabsIVCManager
+
 
 @dataclass(frozen=True)
 class Container:
@@ -12,9 +16,13 @@ class Container:
     voice_repository : VoiceRepository
     recording_repository : RecordingRepository
     info_repository : InfoRepository
+
     tts_manager : TTSManager
     elevenlabs_ivc_manager : ElevenlabsIVCManager
     audio_manager : AudioManager
+
+    tts_gen_service : TTSGenService
+    record_service : RecordService
     
 async def build_container(settings : Config) -> Container:
     
@@ -47,5 +55,14 @@ async def build_container(settings : Config) -> Container:
 
     audio_manager = AudioManager()
     
+    tts_gen_service = TTSGenService(audio_manager=audio_manager, 
+                                    tts_manager=tts_manager,
+                                    setting_repository=setting_repository, 
+                                    channel_repository=channel_repository, 
+                                    voice_repository=voice_repository
+    )
+    record_service = RecordService(recording_repository= recording_repository,
+                                   audio_manager= audio_manager)
+
     return Container(setting_repository, channel_repository, voice_repository, recording_repository,
-                     info_repository, tts_manager, elevenlabs_ivc_manager, audio_manager)
+                     info_repository, tts_manager, elevenlabs_ivc_manager, audio_manager, tts_gen_service, record_service)

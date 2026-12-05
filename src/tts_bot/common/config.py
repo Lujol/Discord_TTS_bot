@@ -1,17 +1,26 @@
-from dotenv import load_dotenv, find_dotenv
-from pathlib import Path
 import os
+from pathlib import Path
+
+from dotenv import find_dotenv, load_dotenv
 
 load_dotenv(find_dotenv())
 
 class Config:
+
+    ENV = os.getenv('ENV', 'dev')
     
     TOKEN = os.getenv('DISCORD_TOKEN')
+
+    TEST_TOKEN = os.getenv('TEST_TOKEN')
     
     TEST_SERVER_Id = os.getenv('TEST_SERVER')
     
-    # 프로젝트 루트 경로. env 에는 해당 파일 명만 
-    BASE_DIR = Path(__file__).resolve().parent.parent
+    
+    # tts_bot 패키지 폴더 (src/tts_bot)
+    PACKAGE_DIR = Path(__file__).resolve().parents[1]
+    
+    # 프로젝트 루트 경로 (data/, logs/ 위치). env 에는 해당 파일 명만
+    BASE_DIR = PACKAGE_DIR.parents[1]
     DATA_DIR = BASE_DIR / "data"
     
     

@@ -1,7 +1,10 @@
-from pydantic import BaseModel
 from typing import Optional
-from tts_bot.model.vo import VoiceProvider
-from src import settings
+
+from pydantic import BaseModel
+
+from tts_bot.common import settings
+from tts_bot.database.model import VoiceProvider
+
 
 class SaveCustomVoiceDTO(BaseModel):
     label: str

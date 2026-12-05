@@ -1,9 +1,10 @@
 import discord
-import os
 from discord.ext import commands
-from .log import get_logger
+
 from tts_bot.common import settings
-from .setup import Container, build_container
+
+from ..common.log import get_logger
+from .setup import Container
 
 
 class TTSBot(commands.Bot):
@@ -54,10 +55,18 @@ class TTSBot(commands.Bot):
         # 봇 상태 메시지 설정
         await self.change_presence(activity=discord.Game(name="TTS 봇"))
 
-    async def load_extensions(self):
-        for filename in os.listdir('tts_bot/cogs'):
-            if filename.endswith('.py'):
-                extension = 'tts_bot.cogs.' + filename[:-3]
-                self.logger.info(f"{extension} 모듈을 불러왔습니다.")
-                await self.load_extension(extension)
+    # async def load_extensions(self):
+    #     for filename in os.listdir('tts_bot/cogs'):
+    #         if filename.endswith('.py'):
+    #             extension = 'tts_bot.cogs.' + filename[:-3]
+    #             self.logger.info(f"{extension} 모듈을 불러왔습니다.")
+    #             await self.load_extension(extension)
             
+    async def load_extensions(self):
+        for path in sorted(settings.PACKAGE_DIR.glob("*/cogs/*.py")):
+            if path.name.startswith("_"):
+                continue
+            relative = path.relative_to(settings.PACKAGE_DIR.parent).with_suffix("")
+            extension = ".".join(relative.parts)
+            await self.load_extension(extension)
+            self.logger.info(f"{extension} 모듈을 불러왔습니다.")
