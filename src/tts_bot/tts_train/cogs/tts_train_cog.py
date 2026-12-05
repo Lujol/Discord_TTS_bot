@@ -1,28 +1,26 @@
-import asyncio
-from pathlib import Path
-
 import discord
 from discord import app_commands
 from discord.ext import commands
 
 from tts_bot.common import get_logger, settings
 from tts_bot.common.ui import toast
-from tts_bot.core import elevenlabs_ivc_manager, recording_repository, voice_repository
+from tts_bot.tts_train.view import TrainPagedView
+from tts_bot.database.repository import RecordingRepository, VoiceRepository
 from tts_bot.database.model import (
     PageRequest,
     PageResponse,
     SaveCustomVoiceDTO,
     VoiceProvider,
 )
-from tts_bot.ui import TrainPagedView
+from tts_bot.tts_train.service.tts_train import ElevenlabsIVCManager
 
 
 class TTSTrainCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.ivc_manager = elevenlabs_ivc_manager
-        self.recording_repository =recording_repository
-        self.voice_repository = voice_repository
+        self.ivc_manager = bot.container.elevenlabs_ivc_manager
+        self.recording_repository =bot.container.recording_repository
+        self.voice_repository = bot.container.voice_repository
         self.logger = get_logger(__name__)
         
     @app_commands.command(name="tts빠른학습", description="본인 목소리 1~3분짜리 데이터로 학습합니다.(3분 이내로 맞출것)")
@@ -33,7 +31,7 @@ class TTSTrainCog(commands.Cog):
             return 
         
         # tts_name 중복 확인 
-        voice = await voice_repository.find_custom_voice_info(server_id=interaction.guild.id,label=tts_name)
+        voice = await self.voice_repository.find_custom_voice_info(server_id=interaction.guild.id,label=tts_name)
         if voice:
             await toast(f"이미 존재하는 이름입니다! : {tts_name}", interaction)
             return 
@@ -91,7 +89,7 @@ class TTSTrainCog(commands.Cog):
         # 성공 시 db에 저장    
         if voice_id:
             try:
-                await voice_repository.save_custom_voice(
+                await self.voice_repository.save_custom_voice(
                     server_id= interaction.guild.id,
                     data= SaveCustomVoiceDTO(
                         label=tts_name,
