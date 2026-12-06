@@ -4,17 +4,15 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from tts_bot.common import get_logger
-from tts_bot.common.ui import toast
+from tts_bot.common import get_logger, NotInServerError
 from tts_bot.database.model import Meridiem, PartyInfoDTO
 from ..view import PartyView
 
-
+logger = get_logger(__name__)
 class PartyCog(commands.Cog):
     
     def __init__(self, bot):
         self.bot = bot 
-        self.logger = get_logger(__name__)
         
     @app_commands.command(name="파티모집", description="함께 모험을 떠날 파티원을 찾아보세요")
     @app_commands.choices(meridiem=[
@@ -30,7 +28,7 @@ class PartyCog(commands.Cog):
     async def party(self, interaction: discord.Interaction,game:str,person:int,meridiem:Meridiem ,hour:int,minute:int  ,detail:str|None=None):
         
         if not isinstance(interaction.user , discord.Member) or  interaction.guild is None:
-            return await toast("서버에서만 사용 가능합니다.", interaction) 
+            raise NotInServerError()
         
         now = datetime.now()
         calc_hour = hour
@@ -52,7 +50,7 @@ class PartyCog(commands.Cog):
         unix_time = int(target_time.timestamp())
         time:str = f"<t:{unix_time}:R>"
         
-        self.logger.info(f"{time}")
+        logger.info(f"{time}")
         
         view = PartyView(
             interaction,
