@@ -29,4 +29,4 @@ def setting_logs():
     
     
 def get_logger(module_name: str) -> logging.Logger:
-    return logging.getLogger(f"tts_bot.{module_name}")
+    return logging.getLogger(module_name)

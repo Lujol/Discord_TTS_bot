@@ -7,6 +7,7 @@ from discord.ext import voice_recv
 from tts_bot.common import AudioManager, settings
 from tts_bot.database.model import PageRequest, PageResponse
 from tts_bot.database.repository import RecordingRepository
+from tts_bot.common.error_handler import NotInVoiceChannelError, BotError
 
 from .record import MultiTrackWavSink
 
@@ -23,7 +24,7 @@ class RecordService:
          
 
         if member.voice is None or member.voice.channel is None:
-            raise ValueError("사용자가 음성 채널에 입장하지 않았습니다.")
+            raise NotInVoiceChannelError()
 
         vc = member.guild.voice_client
 
@@ -39,7 +40,7 @@ class RecordService:
 
         # 이미 녹음 중이면
         if vc.is_listening():
-            raise ValueError("이미 녹음 중입니다.")
+            raise BotError("이미 녹음 중입니다.")
 
         # 다른 음성 채널에 존재하면 이동
         if vc.channel != member.voice.channel:
@@ -59,13 +60,13 @@ class RecordService:
 
         # 1. 사용자가 음성 채널에 입장하지 않았거나, 서버가 없는 경우
         if member.voice is None or member.voice.channel is None:
-            raise ValueError("사용자가 음성 채널에 입장하지 않았습니다.")
+            raise NotInVoiceChannelError()
 
         vc = member.guild.voice_client
 
         # 2. 봇이 음성 채팅방에 존재하지 않거나, 녹음 전용 클라이언트가 아니거나, 녹음 중이 아닌 경우
         if vc is None or not isinstance(vc, voice_recv.VoiceRecvClient) or not vc.is_listening():
-            raise ValueError("봇이 녹음 중이 아닙니다.")
+            raise BotError("봇이 녹음 중이 아닙니다.")
 
         recording_time = await self.get_duration(member=member)
 
@@ -91,7 +92,7 @@ class RecordService:
         sink :MultiTrackWavSink = self.sinks.get(member.guild.id)
 
         if sink is None:
-            raise ValueError("녹음 중인 sink가 존재하지 않습니다.")
+            raise BotError("녹음 중인 sink가 존재하지 않습니다.")
 
         user_record_file: wave.Wave_write  = sink.files.get(str(member.id))
 

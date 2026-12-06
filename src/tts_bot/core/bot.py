@@ -1,9 +1,10 @@
 import discord
 from discord.ext import commands
 
-from tts_bot.common import settings
+from tts_bot.common.config import settings
+from tts_bot.common.error_handler import handle_interaction_error
+from tts_bot.common.log import get_logger
 
-from ..common.log import get_logger
 from .setup import Container
 
 
@@ -42,6 +43,8 @@ class TTSBot(commands.Bot):
             self.logger.error("환경변수에 TEST_SERVER_Id가 없습니다! .env 파일을 확인하세요.")
             
         self.logger.info("test server : 슬래시 커맨드 동기화 완료 ")
+
+        self.tree.on_error = handle_interaction_error
         
 
         

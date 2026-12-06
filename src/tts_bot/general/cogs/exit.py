@@ -8,7 +8,7 @@ from tts_bot.core import TTSBot
 
 class ExitCog(commands.Cog):
 
-    def __init__(self, bot):
+    def __init__(self, bot :TTSBot):
         self.bot = bot
         
     
@@ -39,6 +39,5 @@ class ExitCog(commands.Cog):
         return await toast("연결 종료", interaction) 
     
 async def setup(bot: TTSBot):
-    c = bot.container
-    
+
     await bot.add_cog(ExitCog(bot))

@@ -1,22 +1,17 @@
-from typing import cast
-
 import discord
 from discord.ui import (
     ActionRow,
     Button,
     Container,
-    Item,
-    LayoutView,
-    Modal,
     TextDisplay,
     UserSelect,
 )
 
-from tts_bot.common.ui import toast
+from tts_bot.common.ui import BaseLayoutView, BaseModal, toast
 from tts_bot.database.model import Meridiem, PartyInfoDTO
 
 
-class PartyView(LayoutView):
+class PartyView(BaseLayoutView):
     def __init__(self, interaction: discord.Interaction ,party_info :PartyInfoDTO):
         super().__init__(timeout=None)
         
@@ -92,7 +87,7 @@ class PartyContainer(Container):
                 return await toast("파티장만 가능합니다.", interaction= interaction)
                 
             self.clear_items()
-            self.add_item(TextDisplay(f"해체 된 파티입니다"))
+            self.add_item(TextDisplay("해체 된 파티입니다"))
             await interaction.response.edit_message(view = self.view)
             
             assert isinstance(self.view, PartyView)
@@ -182,12 +177,12 @@ class PartyContainer(Container):
         
         
 
-class PartySettingModal(Modal):
+class PartySettingModal(BaseModal):
     def __init__(self, title: str = "파티 설정") -> None:
         super().__init__(title=title)
 
         
-class UserSelectView(LayoutView):
+class UserSelectView(BaseLayoutView):
     def __init__(self, add_member , max_values :int, timeout: float | None = 180) -> None:
         super().__init__(timeout=timeout)
         

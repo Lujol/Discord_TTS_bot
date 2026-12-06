@@ -3,9 +3,9 @@ from discord import Member
 from discord.ext import tasks
 
 from ..service import RecordService
+from tts_bot.common.ui import BaseView
 
-
-class RecordView(discord.ui.View):
+class RecordView(BaseView):
 
     def __init__(self,
                 record_service : RecordService,

@@ -2,8 +2,10 @@ import discord
 
 from tts_bot.database.model import PageRequest, PageResponse
 
+from .base import BaseView
 
-class PaginationView(discord.ui.View):
+
+class PaginationView(BaseView):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.page_req : PageRequest = PageRequest(page=1, page_size=20)
