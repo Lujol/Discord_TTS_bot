@@ -1,5 +1,5 @@
 
-__all__ = ["BotError", "NotInServerError", "NotInVoiceChannelError"]
+__all__ = ["BotError", "NotInServerError", "NotInVoiceChannelError", "DataSaveError"]
 
 class BotError(Exception):
     """정의 된 에러"""
@@ -13,3 +13,6 @@ class NotInVoiceChannelError(BotError):
 
 class NotInServerError(BotError):
     message = "서버에서만 사용 가능합니다."
+
+class DataSaveError(BotError):
+    message = "저장 중 에러 발생"

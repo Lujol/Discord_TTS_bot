@@ -14,8 +14,14 @@ async def handle_interaction_error(interaction : discord.Interaction, error: Exc
 
     # 2. 정의 한 에러일 경우
     if isinstance(error , BotError):
-        logger.info(f"{interaction.user.id}: {error}")
-        
+        # 2.1 내가 에러원인을 명시했을경우
+        if error.__cause__ is not None:
+            logger.error(f"{interaction.user.id}: {error}", exc_info=error)
+
+        # 2.2 그 외 일반적인 경우
+        else:
+            logger.info(f"{interaction.user.id}: {error}")
+            
         message = str(error)
 
     # 3. 정의 되지 않은 에러의 경우
