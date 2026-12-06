@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from dotenv import find_dotenv, load_dotenv
 
@@ -64,5 +65,8 @@ class Config:
     # 로그 파일
     LOG_FILE = LOG_DIR / "log_event.log"
     LOG_FILE.touch(exist_ok=True)
+
+    time_zone = ZoneInfo("Asia/Seoul")
+
     
 settings = Config()

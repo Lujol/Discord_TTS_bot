@@ -7,7 +7,7 @@ from tts_bot.tts_gen.service.tts_gen_engine import TTSManager
 from tts_bot.tts_gen.service.tts_gen_service import TTSGenService
 from tts_bot.tts_train.service import RecordService, TTSTrainService
 from tts_bot.tts_train.service.tts_train import ElevenlabsIVCManager
-
+from tts_bot.general.service import PartyService
 
 @dataclass(frozen=True)
 class Container:
@@ -24,6 +24,7 @@ class Container:
     tts_gen_service : TTSGenService
     record_service : RecordService
     tts_trint_service: TTSTrainService
+    party_service: PartyService
     
 async def build_container(settings : Config) -> Container:
     
@@ -69,5 +70,7 @@ async def build_container(settings : Config) -> Container:
                                         recording_repository= recording_repository,
                                         voice_repository= voice_repository)
 
+    party_service = PartyService()
+
     return Container(setting_repository, channel_repository, voice_repository, recording_repository,
-                     info_repository, tts_manager, elevenlabs_ivc_manager, audio_manager, tts_gen_service, record_service,tts_trint_service)
+                     info_repository, tts_manager, elevenlabs_ivc_manager, audio_manager, tts_gen_service, record_service,tts_trint_service, party_service)
