@@ -5,7 +5,7 @@ from tts_bot.common.config import Config
 from tts_bot.database.repository import *
 from tts_bot.tts_gen.service.tts_gen_engine import TTSManager
 from tts_bot.tts_gen.service.tts_gen_service import TTSGenService
-from tts_bot.tts_train.service import RecordService
+from tts_bot.tts_train.service import RecordService, TTSTrainService
 from tts_bot.tts_train.service.tts_train import ElevenlabsIVCManager
 
 
@@ -23,6 +23,7 @@ class Container:
 
     tts_gen_service : TTSGenService
     record_service : RecordService
+    tts_trint_service: TTSTrainService
     
 async def build_container(settings : Config) -> Container:
     
@@ -64,5 +65,9 @@ async def build_container(settings : Config) -> Container:
     record_service = RecordService(recording_repository= recording_repository,
                                    audio_manager= audio_manager)
 
+    tts_trint_service = TTSTrainService(ivc_manager = elevenlabs_ivc_manager,
+                                        recording_repository= recording_repository,
+                                        voice_repository= voice_repository)
+
     return Container(setting_repository, channel_repository, voice_repository, recording_repository,
-                     info_repository, tts_manager, elevenlabs_ivc_manager, audio_manager, tts_gen_service, record_service)
+                     info_repository, tts_manager, elevenlabs_ivc_manager, audio_manager, tts_gen_service, record_service,tts_trint_service)

@@ -45,7 +45,7 @@ class ElevenlabsIVCManager:
                 
                 
         if not processed_paths:
-            return None
+            raise ValueError("업로드 할 파일이 없습니다")
         
         try:
             files_to_upload = []

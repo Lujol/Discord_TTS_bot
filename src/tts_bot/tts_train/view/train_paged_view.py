@@ -3,16 +3,15 @@ import discord
 from tts_bot.common.ui import NextPageButton, PageInfo, PaginationView, PrevPageButton
 from tts_bot.database.model import PageResponse, UserRecordingDTO
 
+from ..service import TTSTrainService
+
 
 class TrainPagedView(PaginationView):
-    def __init__(self,recording_list :PageResponse , get_data, selected):
+    def __init__(self,recording_list :PageResponse , tts_trint_service: TTSTrainService, tts_name: str):
         super().__init__(timeout=None)
-        self.get_data = get_data
-        self.selected = selected
-        
-        # cog로부터 주입 받을 변수
-        self.message: discord.Message | None = None
-        self.tts_name :str |None = None
+
+        self.tts_trint_service = tts_trint_service
+        self.tts_name = tts_name
         
         # 첫 데이터 생성
         self.page_res : PageResponse= recording_list
@@ -25,7 +24,7 @@ class TrainPagedView(PaginationView):
     async def build_page(self , interaction :discord.Interaction):
         """ 페이징을 위한 데이터 조회 및 초기화"""
         # 데이터 가져오기
-        self.page_res = await self.get_data(interaction.user.id, self.page_req)
+        self.page_res = await self.tts_trint_service.get_recording_data(interaction.user.id, self.page_req)
 
         self.setup_ui()
 
@@ -97,6 +96,22 @@ class StartLearningButton(discord.ui.Button):
         assert isinstance(self.view, TrainPagedView)
         view :TrainPagedView = self.view
         
-        await view.selected(view.selected_data ,interaction, view.tts_name)
+        # 서버가 아닐시
+        if interaction.guild is None:
+            return
+        
+        await interaction.response.edit_message(
+            content=f"**'{view.tts_name}'** 학습을 시작합니다.\n파일 업로드 중... (잠시만 기다려주세요)", 
+            view=None,
+            embed=None
+        )
+
+        await view.tts_trint_service.tts_fast_train_start(view.selected_recording, interaction.guild.id, view.tts_name, interaction.user.display_name)
+
+        await interaction.response.edit_message(
+            content=f"**'{view.tts_name}'** 학습 완료!", 
+            view=None,
+            embed=None
+        )
         
         
