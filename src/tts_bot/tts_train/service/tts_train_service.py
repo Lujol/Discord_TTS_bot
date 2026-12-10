@@ -14,8 +14,8 @@ class TTSTrainService:
         self.recording_repository = recording_repository
         self.voice_repository = voice_repository
 
-    async def validate_voice_name(self, server_id: int, label: str):
-        voice = await self.voice_repository.find_custom_voice_info(server_id=server_id,label=label)
+    async def validate_voice_name(self, guild_id: int, label: str):
+        voice = await self.voice_repository.find_custom_voice_info(guild_id=guild_id,label=label)
         if voice:
             raise BotError(f"이미 존재하는 이름입니다 : {label}")
 
@@ -47,7 +47,7 @@ class TTSTrainService:
         # db에 저장
         try:
             await self.voice_repository.save_custom_voice(
-                server_id= guild_id,
+                guild_id= guild_id,
                 data= SaveCustomVoiceDTO(
                     label=tts_name,
                     voice_id= voice_id

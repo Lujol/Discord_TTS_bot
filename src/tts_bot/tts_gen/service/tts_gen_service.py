@@ -60,13 +60,13 @@ class TTSGenService:
         # 5. 봇 상태 확인, 이동, 재생
         await self.audio_manager.ready_and_playing(member=member, audio=audio_binary, default_speed= default_speed)
 
-    async def get_audio(self, server_id: int, user_id: int, content: str) -> tuple[bytes, float]:
+    async def get_audio(self, guild_id: int, user_id: int, content: str) -> tuple[bytes, float]:
         
         # 유저 설정 조회
-        user_settings :UserSettingsDTO = await self.setting_repository.get_user_settings(server_id, user_id)
+        user_settings :UserSettingsDTO = await self.setting_repository.get_user_settings(guild_id, user_id)
         
         # 오디오 생성 
-        audio_binary = await self.tts_manager.generate_audio(user_settings , server_id, content)
+        audio_binary = await self.tts_manager.generate_audio(user_settings , guild_id, content)
 
         default_speed : float = user_settings.speed or 1
 
@@ -108,19 +108,19 @@ class TTSGenService:
             # 3.2 등록되어 있지 않으면
             return False
 
-    async def set_user_voice_speed(self, server_id: int, user_id: int, speed: float):
-        await self.setting_repository.add_user_play_speed(server_id=server_id, user_id=user_id, data=UserSpeedReq(speed= speed))
+    async def set_user_voice_speed(self, guild_id: int, user_id: int, speed: float):
+        await self.setting_repository.add_user_play_speed(guild_id=guild_id, user_id=user_id, data=UserSpeedReq(speed= speed))
 
 
-    async def get_data(self, type: VoiceType, server_id: int, page: PageRequest) -> PageResponse:
+    async def get_data(self, type: VoiceType, guild_id: int, page: PageRequest) -> PageResponse:
 
         if type == VoiceType.CUSTOM:
-            return await self.voice_repository.get_custom_voice_list(server_id= server_id,
+            return await self.voice_repository.get_custom_voice_list(guild_id= guild_id,
                                                                     page_req= page)
             
         else:
             return await self.voice_repository.get_google_voice(page_req= page) 
 
-    async def save_data(self, server_id: int , user_id: int, update_setting : UserSettingsReq  ) -> None:
+    async def save_data(self, guild_id: int , user_id: int, update_setting : UserSettingsReq  ) -> None:
 
-        await self.setting_repository.add_user_settings(server_id, user_id, update_setting)
+        await self.setting_repository.add_user_settings(guild_id, user_id, update_setting)

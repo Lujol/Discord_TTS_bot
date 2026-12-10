@@ -20,7 +20,7 @@ class TTSManager:
         }
         
     
-    async def generate_audio(self, user_setting : UserSettingsDTO, server_id :int ,text :str):
+    async def generate_audio(self, user_setting : UserSettingsDTO, guild_id :int ,text :str):
         
         # 유저 세팅에서 type 확인 / 기본값 google
         voice_type :str = user_setting.type or VoiceType.DEFAULT

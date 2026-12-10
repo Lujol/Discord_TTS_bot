@@ -36,11 +36,11 @@ class VoiceSelectCog(commands.Cog):
         if interaction.guild is None :
             return await toast("서버에서만 사용 가능합니다!", interaction= interaction)
         
-        server_id: int = interaction.guild.id
+        guild_id: int = interaction.guild.id
         user_id : int = interaction.user.id
         
         # 2. 속도 저장
-        await self.tts_gen_service.set_user_voice_speed(server_id= server_id, 
+        await self.tts_gen_service.set_user_voice_speed(guild_id= guild_id, 
                                                        user_id= user_id, 
                                                        speed= speed )
         # 3. 완료 메세지    

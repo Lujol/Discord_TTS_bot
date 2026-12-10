@@ -104,15 +104,15 @@ class JsonSettingRepository(SettingRepository):
             self.logger.warning(f"{self.settings_path} 파일이 없거나 비어있습니다.")
             return {}
 
-    async def get_user_settings(self, server_id :int, user_id :int) -> UserSettingsDTO:
+    async def get_user_settings(self, guild_id :int, user_id :int) -> UserSettingsDTO:
         # 1. str로 캐스팅
-        server_id_str = str(server_id)
+        guild_id_str = str(guild_id)
         user_id_str = str(user_id)
         
 
         # 2. 반환
         try: 
-            data =  self.user_settings[server_id_str][user_id_str]
+            data =  self.user_settings[guild_id_str][user_id_str]
             return UserSettingsDTO(**data)
         # 2.1 기본 세팅이 없을 시 
         except KeyError:
@@ -121,7 +121,7 @@ class JsonSettingRepository(SettingRepository):
                                                         voice= None,
                                                         type= VoiceType.DEFAULT) 
             
-            await self.add_user_settings(server_id, user_id, default )
+            await self.add_user_settings(guild_id, user_id, default )
             
             return UserSettingsDTO(language = VoiceLanguage.KO, 
                                 gender= VoiceGender.NEUTRAL, 
@@ -130,9 +130,9 @@ class JsonSettingRepository(SettingRepository):
                                 speed= 1.0) 
     
     
-    async def add_user_settings(self, server_id :int, user_id :int, data : UserSettingsReq) -> None:
+    async def add_user_settings(self, guild_id :int, user_id :int, data : UserSettingsReq) -> None:
         # 1. str 로 캐스팅    
-        server_id_str = str(server_id)
+        guild_id_str = str(guild_id)
         user_id_str = str(user_id)
         
         # dto -> dict
@@ -142,14 +142,14 @@ class JsonSettingRepository(SettingRepository):
         async with self.settings_lock:
             
             # 3. server id 및 user id 가 없을 시 생성 후 업데이트
-            self.user_settings.setdefault(server_id_str, {}).setdefault(user_id_str, {}).update(data_dict)
+            self.user_settings.setdefault(guild_id_str, {}).setdefault(user_id_str, {}).update(data_dict)
                 
             with open(self.settings_path, "w", encoding="utf-8") as f:
                 json.dump(self.user_settings, f, indent=2, ensure_ascii=False)
                 
-    async def add_user_play_speed(self,  server_id :int, user_id :int, data : UserSpeedReq) -> None:
+    async def add_user_play_speed(self,  guild_id :int, user_id :int, data : UserSpeedReq) -> None:
          # 1. str 로 캐스팅    
-        server_id_str = str(server_id)
+        guild_id_str = str(guild_id)
         user_id_str = str(user_id)
         
         # dto -> dict
@@ -159,7 +159,7 @@ class JsonSettingRepository(SettingRepository):
         async with self.settings_lock:
             
             # 3. server id 및 user id 가 없을 시 생성 후 업데이트
-            self.user_settings.setdefault(server_id_str, {}).setdefault(user_id_str, {}).update(data_dict)
+            self.user_settings.setdefault(guild_id_str, {}).setdefault(user_id_str, {}).update(data_dict)
                 
             with open(self.settings_path, "w", encoding="utf-8") as f:
                 json.dump(self.user_settings, f, indent=2, ensure_ascii=False)       
@@ -193,17 +193,17 @@ class JsonVoiceRepository(VoiceRepository):
             return {}
         
     
-    async def get_custom_voice_list(self, server_id: int, page_req :PageRequest) -> PageResponse:
-        server_id_str = str(server_id)
+    async def get_custom_voice_list(self, guild_id: int, page_req :PageRequest) -> PageResponse:
+        guild_id_str = str(guild_id)
         
         # 데이터 가져오기 
         try:
-            voices :dict= self.custom_voices[server_id_str]
+            voices :dict= self.custom_voices[guild_id_str]
             
         except KeyError:
             # TODO: db에도 추가
-            self.custom_voices[server_id_str] = {}
-            voices :dict= self.custom_voices[server_id_str]
+            self.custom_voices[guild_id_str] = {}
+            voices :dict= self.custom_voices[guild_id_str]
             
 
         voice_list :list[VoiceInfoDTO] = [VoiceInfoDTO(**info) for name, info in voices.items()]
@@ -220,11 +220,11 @@ class JsonVoiceRepository(VoiceRepository):
         return response
 
 
-    async def find_custom_voice_info(self, server_id :int, label: str |None) -> VoiceInfoDTO | None :
+    async def find_custom_voice_info(self, guild_id :int, label: str |None) -> VoiceInfoDTO | None :
         
-        server_id_str = str(server_id)
+        guild_id_str = str(guild_id)
         try:
-            data = self.custom_voices[server_id_str][label]
+            data = self.custom_voices[guild_id_str][label]
             return VoiceInfoDTO(**data)
         
         except (TypeError, ValueError, KeyError):
@@ -258,9 +258,9 @@ class JsonVoiceRepository(VoiceRepository):
         return response
         
         
-    async def save_custom_voice(self, server_id: int, data: SaveCustomVoiceDTO) -> None:
+    async def save_custom_voice(self, guild_id: int, data: SaveCustomVoiceDTO) -> None:
         
-        server_id_str = str(server_id)
+        guild_id_str = str(guild_id)
 
         # 1. dto -> dict
         data_dict :dict = data.model_dump(exclude_none=True)
@@ -269,7 +269,7 @@ class JsonVoiceRepository(VoiceRepository):
         async with self.elevenlabs_lock:
             
             # 3. server id 및 label이 없을 시 생성 후 업데이트
-            self.custom_voices.setdefault(server_id_str, {}).setdefault(data.label, {}).update(data_dict)
+            self.custom_voices.setdefault(guild_id_str, {}).setdefault(data.label, {}).update(data_dict)
                 
             with open(self.custom_voices_path, "w", encoding="utf-8") as f:
                 json.dump(self.custom_voices, f, indent=2, ensure_ascii=False)

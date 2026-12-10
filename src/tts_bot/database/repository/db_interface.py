@@ -10,6 +10,7 @@ from tts_bot.database.model import (
     VoiceInfoDTO,
 )
 
+__all__ = ["ChannelRepository", "InfoRepository", "RecordingRepository", "SettingRepository", "VoiceRepository"]
 
 class ChannelRepository(ABC):
     
@@ -19,7 +20,7 @@ class ChannelRepository(ABC):
         pass
 
     @abstractmethod
-    async def add_tts_channel(self, channel_id: int) -> None:
+    async def add_tts_channel(self, channel_id: int, guild_id: int) -> None:
         """TTS 채널을 등록합니다."""
         pass
     
@@ -32,17 +33,17 @@ class ChannelRepository(ABC):
 class SettingRepository(ABC):
     
     @abstractmethod
-    async def get_user_settings(self, server_id :int ,user_id :int) -> UserSettingsDTO:
+    async def get_user_settings(self, guild_id :int ,user_id :int) -> UserSettingsDTO:
         """ 해당 유저의 개인 설정을 반환 합니다."""
         pass
     
     @abstractmethod
-    async def add_user_settings(self, server_id :int, user_id :int, data : UserSettingsReq) -> None:
+    async def add_user_settings(self, guild_id :int, user_id :int, data : UserSettingsReq) -> None:
         """ 해당 유저의 설정을 추가/변경 합니다."""
         pass
     
     @abstractmethod
-    async def add_user_play_speed(self, server_id :int, user_id :int, data : UserSpeedReq) -> None:
+    async def add_user_play_speed(self, guild_id :int, user_id :int, data : UserSpeedReq) -> None:
         """ 해당 유저의 설정을 추가/변경 합니다."""
         pass
     
@@ -50,12 +51,12 @@ class SettingRepository(ABC):
 class VoiceRepository(ABC):
 
     @abstractmethod
-    async def get_custom_voice_list(self, server_id: int, page_req: PageRequest) -> PageResponse:
+    async def get_custom_voice_list(self, guild_id: int, page_req: PageRequest) -> PageResponse:
         """ 해당 서버에서 사용 가능한 custom 목소리 목록을 반환합니다"""
         pass
     
     @abstractmethod
-    async def find_custom_voice_info(self, server_id :int, label: str | None) -> VoiceInfoDTO | None :
+    async def find_custom_voice_info(self, guild_id :int, label: str | None) -> VoiceInfoDTO | None :
         """ 해당 label을 가진 목소리의 정보를 반환합니다"""
         pass
     
@@ -65,7 +66,7 @@ class VoiceRepository(ABC):
         pass
     
     @abstractmethod
-    async def save_custom_voice(self, server_id: int, data: SaveCustomVoiceDTO) -> None:
+    async def save_custom_voice(self, guild_id: int, data: SaveCustomVoiceDTO) -> None:
         """ 사용자의 목소리로 학습 된 목소리의 정보를 저장"""
         pass
     
