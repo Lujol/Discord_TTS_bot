@@ -66,4 +66,10 @@ def paging(filtered_list :list , page_req :PageRequest) -> PageResponse:
     )
     
     return response
-    
+
+def make_page_response(items: list, max_item: int, page_req: PageRequest) -> PageResponse:
+    max_page = math.ceil(max_item / page_req.page_size) or 1
+    return PageResponse(
+        items=items, page=page_req.page, max_item=max_item,
+        max_page=max_page, has_next=page_req.page < max_page,
+    )
