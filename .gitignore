@@ -185,3 +185,4 @@ google_key.json
 .vscode/settings.json
 docker-compose-dev.yml
 메모장.md
+테스트빌드.bat
