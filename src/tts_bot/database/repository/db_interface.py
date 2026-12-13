@@ -3,14 +3,18 @@ from abc import ABC, abstractmethod
 from tts_bot.database.model import (
     PageRequest,
     PageResponse,
+    PartyCreateReq,
+    PartyDTO,
+    PartyEditReq,
     SaveCustomVoiceDTO,
     UserSettingsDTO,
     UserSettingsReq,
     UserSpeedReq,
     VoiceInfoDTO,
+    PartyState,
 )
 
-__all__ = ["ChannelRepository", "InfoRepository", "RecordingRepository", "SettingRepository", "VoiceRepository"]
+__all__ = ["ChannelRepository", "InfoRepository", "PartyRepository", "RecordingRepository", "SettingRepository", "VoiceRepository"]
 
 class ChannelRepository(ABC):
     
@@ -92,4 +96,65 @@ class InfoRepository(ABC):
         """ tts 도움말을 불러옵니다 """
         pass
     
+
+class PartyRepository(ABC):
+
+    @abstractmethod
+    async def add_party(self, party_info :PartyCreateReq) -> int:
+        """ 파티 정보 저장 """
+        pass
+
+    @abstractmethod
+    async def set_message_id(self, party_id : int, message_id : int) -> None:
+        """ 메세지 id 저장 """
+        pass
+        
+
+    @abstractmethod
+    async def get_party_info(self, party_id:int) -> PartyDTO | None:
+        """ 파티 정보 조회 """
+        pass
     
+    @abstractmethod
+    async def get_party_list(self, guild_id:int) -> list[PartyDTO]:
+        """ 파티 리스트 조회 """
+        pass
+
+    @abstractmethod
+    async def edit_party(self, party_id:int, party_info :PartyEditReq) -> None:
+        """ 파티 수정 """
+        pass
+
+    @abstractmethod
+    async def delete_party(self, party_id:int) -> None:
+        """ 파티 삭제 """
+        pass
+
+    @abstractmethod
+    async def update_party_status(self, party_id:int, party_status :PartyState ) -> None:
+        """ 파티 닫기 """
+        pass
+
+
+    @abstractmethod
+    async def add_member(self, party_id:int, user_id: int) -> bool:
+        """ 파티에 유저 추가 """
+        pass
+    
+    @abstractmethod
+    async def add_members(self, party_id: int, user_ids: list[int]) -> int:
+        pass
+
+    @abstractmethod
+    async def get_members(self,party_id:int) -> list[int]:
+        """ 파티 내 유저 조회 """
+        pass
+
+    @abstractmethod
+    async def delete_member(self,party_id:int, user_id: int) -> bool:
+        """ 파티 내 유저 삭제 """
+        pass
+
+    @abstractmethod
+    async def count_member(self, party_id) -> int:
+        pass

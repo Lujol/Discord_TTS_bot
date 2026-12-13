@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS party (
     max_person  INTEGER NOT NULL,
     start_at    INTEGER NOT NULL,
     detail      TEXT,
-    status      TEXT    NOT NULL DEFAULT 'open',   -- open / disbanded / done
+    status      TEXT    NOT NULL DEFAULT 'open',   -- open / disbanded / close
     created_at  INTEGER NOT NULL DEFAULT (unixepoch())
 ) STRICT;
 

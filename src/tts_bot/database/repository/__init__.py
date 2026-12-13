@@ -1,6 +1,7 @@
 from .db_interface import (
            ChannelRepository,
            InfoRepository,
+           PartyRepository,
            RecordingRepository,
            SettingRepository,
            VoiceRepository,
@@ -21,6 +22,7 @@ __all__ = [
            "JsonRecordingRepository",
            "JsonSettingRepository",
            "JsonVoiceRepository",
+           "PartyRepository",
            "RecordingRepository",
            "SettingRepository",
            "VoiceRepository",

@@ -24,6 +24,7 @@ class Container:
     voice_repository : VoiceRepository
     recording_repository : RecordingRepository
     info_repository : InfoRepository
+    party_repository : PartyRepository
 
     tts_manager : TTSManager
     elevenlabs_ivc_manager : ElevenlabsIVCManager
@@ -45,6 +46,8 @@ async def build_container(settings : Config) -> Container:
     voice_repository : VoiceRepository = SqliteVoiceRepository(db)
 
     recording_repository : RecordingRepository = SqliteRecordingRepository(db)
+
+    party_repository : PartyRepository = SqlitePartyRepository(db)
 
     info_repository : InfoRepository = JsonInfoRepository(
         info_path= settings.INFO_PATH_STR
@@ -71,7 +74,9 @@ async def build_container(settings : Config) -> Container:
                                         recording_repository= recording_repository,
                                         voice_repository= voice_repository)
 
-    party_service = PartyService()
+    party_service = PartyService(party_repository= party_repository)
 
     return Container(db, setting_repository, channel_repository, voice_repository, recording_repository,
-                     info_repository, tts_manager, elevenlabs_ivc_manager, audio_manager, tts_gen_service, record_service,tts_trint_service, party_service)
+                    info_repository, party_repository, tts_manager,
+                    elevenlabs_ivc_manager, audio_manager, 
+                    tts_gen_service, record_service,tts_trint_service, party_service)

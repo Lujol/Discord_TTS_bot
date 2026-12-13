@@ -1,15 +1,16 @@
 from datetime import date as Date
 from datetime import datetime, time, timedelta
-
 from tts_bot.common import BotError, settings
-from tts_bot.database.model import Meridiem
+from tts_bot.database.model import Meridiem, PartyCreateReq, PartyState, PartyDetail
+from tts_bot.database.repository import PartyRepository
+
 
 
 class PartyService:
-    def __init__(self):
-        pass
+    def __init__(self, party_repository : PartyRepository):
+        self.party_repository = party_repository
 
-    async def get_date_time(self, date :str| None ,meridiem:Meridiem ,hour:int,minute:int):
+    async def get_unix_time(self, date :str| None ,meridiem:Meridiem ,hour:int,minute:int) -> int:
 
         now = datetime.now(settings.time_zone)
         calc_hour = hour
@@ -43,7 +44,68 @@ class PartyService:
                 target_time += timedelta(days=1)
         
         
-        # unix_time = int(target_time.timestamp())
+        unix_time = int(target_time.timestamp())
 
-        # return unix_time
-        return target_time
+        return unix_time
+
+    async def add_party(self, req : PartyCreateReq) -> int:
+        """ 파티 추가 후 party_id 반환 """
+        party_id = await self.party_repository.add_party(party_info= req)
+
+        await self.party_repository.add_member(party_id,req.leader_id)
+
+        return party_id
+
+    async def get_members(self,party_id :int ) -> list[int]:
+        return await self.party_repository.get_members(party_id)
+
+    async def add_member(self, party_id :int, user_id :int):
+        if not await self.party_repository.add_member(party_id, user_id):
+            raise BotError("이미 참가해있거나 가득 찬 파티입니다.")
+
+    async def add_members(self, party_id :int, user_ids :list[int]):
+        affected_row = await self.party_repository.add_members(party_id, user_ids)
+        if affected_row == 0:
+            raise BotError("초대에 실패했습니다.")
+
+    async def delete_member(self, party_id :int, user_id :int):
+        if not await self.party_repository.delete_member(party_id,user_id):
+            raise BotError("파티에 가입되어있지 않습니다.")
+
+    async def disband_party(self, party_id: int, user_id : int):
+        party_info = await self.party_repository.get_party_info(party_id=party_id)
+        if party_info is None:
+            raise BotError("존재하지 않는 파티입니다.")
+        
+        if party_info.leader_id != user_id:
+            raise BotError("파티장만 가능합니다.")
+
+        await self.party_repository.update_party_status(party_id= party_id, party_status= PartyState.DISBANDED)
+
+    async def get_remaining_slots(self, party_id : int)->int:
+        """ 남은 자리 수 반환 """
+        
+        return (await self.get_party_detail(party_id)).remaining_slots
+
+
+    async def get_party_detail(self, party_id : int) -> PartyDetail:
+        
+        party_info = await self.party_repository.get_party_info(party_id)
+        if not party_info:
+            raise BotError("존재하지 않는 파티입니다")
+        
+        member_info = await self.party_repository.get_members(party_id)
+
+        return PartyDetail.from_dto(party_info, member_info)
+
+
+    async def close_party(self, party_id:int):
+        await self.party_repository.update_party_status(party_id, PartyState.CLOSE)
+
+
+    async def set_message_id(self, party_id:int, message_id:int):
+        try:
+            await self.party_repository.set_message_id(party_id,message_id)
+
+        except Exception as e :
+            raise BotError("파티 생성 중 에러가 발생했습니다") from e

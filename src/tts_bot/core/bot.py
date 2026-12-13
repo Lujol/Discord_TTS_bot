@@ -4,6 +4,14 @@ from discord.ext import commands
 from tts_bot.common.config import settings
 from tts_bot.common.error_handler import handle_interaction_error
 from tts_bot.common.log import get_logger
+from tts_bot.general.view.party_view import (
+    PartyDisbandButton,
+    PartyExitButton,
+    PartyInviteButton,
+    PartyJoinButton,
+    PartyMentionButton,
+    PartySettingButton,
+)
 
 from .setup import Container
 
@@ -50,6 +58,12 @@ class TTSBot(commands.Bot):
         logger.info("all server : 슬래시 커맨드 동기화 진행 중.. ")
         await self.tree.sync() 
         logger.info("all server : 슬래시 커맨드 동기화 완료 ")
+
+        #-------------------------------------------------------------------
+        # dynamic item 추가 
+        # -> 봇 재시작 시 기존에 있던 view, 버튼 등을 동기화
+        self.add_dynamic_items(PartyJoinButton, PartyExitButton, PartyInviteButton,
+                       PartyMentionButton, PartySettingButton, PartyDisbandButton)
 
     #  봇이 성공적으로 디스코드에 연결되었을 때
     async def on_ready(self):

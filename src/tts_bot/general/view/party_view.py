@@ -3,190 +3,201 @@ from discord.ui import (
     ActionRow,
     Button,
     Container,
+    DynamicItem,
     TextDisplay,
     UserSelect,
 )
 
-from tts_bot.common.ui import BaseLayoutView, BaseModal, toast
-from tts_bot.database.model import Meridiem, PartyInfoDTO
+from tts_bot.common import BotError, format_time, handle_interaction_error
+from tts_bot.common.ui import (
+    BaseLayoutView,
+    BaseModal,
+    refresh_view_interaction,
+    refresh_view_with_id,
+    toast,
+)
+from tts_bot.database.model import PartyDetail
+
+from ..service import PartyService
 
 
 class PartyView(BaseLayoutView):
-    def __init__(self, interaction: discord.Interaction ,party_info :PartyInfoDTO):
+    def __init__(self, data: PartyDetail):
         super().__init__(timeout=None)
-        
-        self.interaction = interaction
 
-        if not isinstance(interaction.user,discord.Member):
-            return 
+        formated_time = format_time(target_unix_time=data.start_at)
+
+        self.add_item(TextDisplay(f"**<@{data.leader_id}>**님의 파티"))
         
-        
-        self.add_item(TextDisplay(f"**{interaction.user.mention}**님의 파티"))
-        
-        self.container = PartyContainer(interaction.user, party_info)
+        self.container = PartyContainer(formated_time ,data)
         
         self.add_item(self.container)
         
-        
        
 class PartyContainer(Container):
-    def __init__(self,party_leader :discord.Member, party_info :PartyInfoDTO ,accent_color: discord.Color | int | None = discord.Color.brand_green()) -> None:
+    def __init__(self,formated_time:str ,data :PartyDetail,accent_color: discord.Color | int | None = discord.Color.brand_green()) -> None:
         super().__init__(accent_color=accent_color)
 
-        self.party_leader = party_leader
-        self.member_list :list[discord.Member] = []
-        self.member_list.append(party_leader)
-        
-        self.game :str = party_info.game
-        self.person :int = party_info.person
-        self.meridiem : Meridiem = party_info.meridiem
-        self.time : str = party_info.time
-        self.detail :str|None = party_info.detail
-        
-        # 파티 참여 버튼
-        self.join_button :Button= Button(label="파티 참가" , style= discord.ButtonStyle.success) 
-        async def join_callback(interaction : discord.Interaction):
+        self.data = data
+        self.party_id = data.id
+        self.formated_time = formated_time
 
-            if not isinstance(interaction.user,discord.Member):
-                return await toast("서버에서만 사용 가능합니다" , interaction= interaction)
-            
-            if len(self.member_list) >= self.person:
-                return await toast("이미 가득 찬 파티입니다!" , interaction= interaction)
-            
-            if interaction.user in self.member_list:
-                return await toast("이미 가입 되어 있습니다!" , interaction= interaction)
-            
-            self.member_list.append(interaction.user)
-
-            self.build_container()
-            await interaction.response.edit_message(view = self.view)
-            
-        self.join_button.callback = join_callback  
-        
-        # 파티 탈퇴 버튼
-        self.exit_button :Button= Button(label="파티 탈퇴" , style= discord.ButtonStyle.danger) 
-        async def exit_callback(interaction : discord.Interaction):
-            if not isinstance(interaction.user,discord.Member):
-                return 
-            if interaction.user in self.member_list:
-                self.member_list.remove(interaction.user)
-                
-            else:
-                return await toast("파티에 가입되어있지 않습니다", interaction= interaction)
-            self.build_container()
-            await interaction.response.edit_message(view = self.view)
-            
-        self.exit_button.callback = exit_callback  
-        
-        # 파티 해체 버튼
-        self.disband_button :Button= Button(label="파티 해체" , style= discord.ButtonStyle.danger) 
-        async def disband_callback(interaction : discord.Interaction):
-            
-            
-            if interaction.user != self.party_leader:
-                return await toast("파티장만 가능합니다.", interaction= interaction)
-                
-            self.clear_items()
-            self.add_item(TextDisplay("해체 된 파티입니다"))
-            await interaction.response.edit_message(view = self.view)
-            
-            assert isinstance(self.view, PartyView)
-            # stop() 시 view 객체 삭제
-            self.view.stop()
-            
-        self.disband_button.callback = disband_callback 
-        
-        # 파티 초대 버튼
-        self.invite_button :Button= Button(label="파티 초대" , style= discord.ButtonStyle.primary) 
-        async def invite_callback(interaction : discord.Interaction):
-            
-            max_values = self.person - len(self.member_list)
-            
-            await interaction.response.send_message(view=UserSelectView(add_member=self.add_member, max_values= max_values), ephemeral= True )
-            
-            
-        self.invite_button.callback = invite_callback 
-        
-        # 현재 인원 멘션
-        self.mention_button :Button= Button(label="멤버 호출" , style= discord.ButtonStyle.primary) 
-        async def mention_callback(interaction : discord.Interaction):
-
-            text = " ".join([member.mention for member in self.member_list])
-            
-            await interaction.response.send_message(f"집합!! {text}")
-
-            
-        self.mention_button.callback = mention_callback 
-        
-        # 파티 설정 버튼
-        self.setting_button :Button = Button(label="파티 설정", style= discord.ButtonStyle.gray)
-        async def setting_callback(interaction : discord.Interaction):
-            if self.party_leader != interaction.user:
-                await toast("파티장만 설정 가능합니다",interaction=interaction)
-                return
-
-            # TODO 모달 생성 및 설정
-            
-        self.setting_button.callback = setting_callback
-        
-        # 아이템 생성
+        # 화면 생성
         self.build_container()
-        
-        
-        
-        
-    async def add_member(self, interaction :discord.Interaction, members : list[discord.Member] ):
-        
 
-        if len(self.member_list) + len(members) > self.person:
-            return await toast("정원 초과!" , interaction= interaction)
-        
-        for member in members:
-            # 존재하지 않으면 파티에 추가
-            if member not in self.member_list:
-                self.member_list.append(member)
-        
-        self.build_container()
-        assert isinstance(self.view, PartyView)
-        await self.view.interaction.edit_original_response(view= self.view)
         
     def build_container(self):
         self.clear_items()
         
-        detail_text = f"\n\n{self.detail}" if self.detail else ""
+        detail_text = f"\n\n{self.data.detail}" if self.data.detail else ""
         
-        self.add_item(TextDisplay(f" ## {self.game}\t\t\t\t{self.time}  {detail_text}\n### 파티원\t\t\t\t\t\t{len(self.member_list)}/{self.person}\n"))
+        self.add_item(TextDisplay(f" ## {self.data.game}\t\t\t\t{self.formated_time}  {detail_text}\n### 파티원\t\t\t\t\t\t{len(self.data.members)}/{self.data.max_person}\n"))
         
-        member_text = "\n".join([f"• {member.mention}" for member in self.member_list])
+        member_text = "\n".join([f"• <@{member}>" for member in self.data.members])
  
         self.add_item(TextDisplay(f"{member_text}\n\n⠀"))
         
         button_row = ActionRow()
-        button_row.add_item(self.join_button)
-        button_row.add_item(self.invite_button)
-        button_row.add_item(self.exit_button)
+        button_row.add_item(PartyJoinButton(self.party_id))
+        button_row.add_item(PartyInviteButton(self.party_id))
+        button_row.add_item(PartyExitButton(self.party_id))
 
-        
         button_row_2 = ActionRow()
-        button_row_2.add_item(self.setting_button)
-        button_row_2.add_item(self.mention_button)
-        button_row_2.add_item(self.disband_button)
+        button_row_2.add_item(PartySettingButton(self.party_id))
+        button_row_2.add_item(PartyMentionButton(self.party_id))
+        button_row_2.add_item(PartyDisbandButton(self.party_id))
+
         self.add_item(button_row)
         self.add_item(button_row_2)
         
+
+# ===================================================================================
+#   버튼 정의 
+# ===================================================================================
+class BasePartyButton(DynamicItem[Button], template=r"party:base:(?P<party_id>\d+)" ):
+
+    # __init_subclass__: 자식클래스가 정의 될 때 호출
+    # cls: 자식 클래스 객체 
+    def __init_subclass__(cls, *,action,label,style):
+        cls.action = action
+        cls.label = label
+        cls.style = style
+        return super().__init_subclass__(template=rf"party:{action}:(?P<party_id>\d+)")
+
+    def __init__(self, party_id : int):
+        # 이때 super는 DynamicItem. 즉 Button을 생성해서 넘겨줘야함
+        super().__init__(Button(label= self.label, style= self.style,
+                                custom_id=f"party:{self.action}:{party_id}") )
         
+        self.party_id = party_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match):
+        return cls(int(match["party_id"]))
+
+    async def refresh_view(self, interaction:discord.Interaction):
+        party_service :PartyService = interaction.client.container.party_service
+
+        party_info: PartyDetail = await party_service.get_party_detail(self.party_id)
+
+        new_view:PartyView =  PartyView(data= party_info)
+        
+        if not await refresh_view_interaction(interaction, new_view):
+            # 메시지가 삭제 된 경우 or 봇의 권한이 없어진 경우 등
+            # 봇이 해당 파티에 더이상 영향을 끼치지 못하면 닫음 처리
+            await party_service.close_party(self.party_id)
+            await toast("메시지가 삭제되었거나, 봇의 권한이 없습니다.", interaction)
+
+    # 에러처리를 위해 감쌈.
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            await self.on_click(interaction)
+        except Exception as e:
+            await handle_interaction_error(interaction, e)
+
+    async def on_click(self, interaction: discord.Interaction):
+        raise NotImplementedError
+    
+class PartyJoinButton(BasePartyButton, action="join", label="파티 참가",style= discord.ButtonStyle.success ):
+
+    async def on_click(self, interaction:discord.Interaction):
+        party_service :PartyService = interaction.client.container.party_service
+        await party_service.add_member(self.party_id, interaction.user.id)
+
+        await self.refresh_view(interaction)
+
+class PartyExitButton(BasePartyButton, action="exit", label="파티 탈퇴",style=  discord.ButtonStyle.danger ):
+
+    async def on_click(self, interaction:discord.Interaction):
+        party_service :PartyService = interaction.client.container.party_service
+        await party_service.delete_member(party_id=self.party_id, user_id= interaction.user.id)
+        
+        await self.refresh_view(interaction)
+class PartyDisbandButton(BasePartyButton, action="disband", label="파티 해체",style= discord.ButtonStyle.danger ):
+
+    async def on_click(self, interaction:discord.Interaction):
+        party_service :PartyService = interaction.client.container.party_service
+        await party_service.disband_party(party_id=self.party_id, user_id= interaction.user.id)
+
+        # 화면 새로고침
+        new_view = BaseLayoutView()
+        new_view.add_item(TextDisplay("해체 된 파티입니다"))
+        await refresh_view_interaction(interaction, new_view)
+       
+class PartyInviteButton(BasePartyButton, action="invite", label="파티 초대",style= discord.ButtonStyle.primary):
+
+    async def on_click(self, interaction:discord.Interaction):
+        party_service :PartyService = interaction.client.container.party_service
+        max_values = await party_service.get_remaining_slots(self.party_id)
+
+        if max_values <= 0:
+            raise BotError("파티가 가득 찼습니다")
+
+        # 유저 선택 view 메시지 보내줌
+        await interaction.response.send_message(
+            view= UserSelectView(party_service, self.party_id, max_values),
+            ephemeral= True)
+
+class PartyMentionButton(BasePartyButton, action="mention", label="멤버 호출",style= discord.ButtonStyle.primary):
+
+    async def on_click(self, interaction:discord.Interaction):
+        party_service :PartyService = interaction.client.container.party_service
+        
+        members = await party_service.get_members(party_id= self.party_id)
+
+        text = " ".join(f"<@{member}>" for member in members )
+
+        await interaction.response.send_message(f"집합!! {text}")
         
 
+class PartySettingButton(BasePartyButton, action="setting", label="파티 설정",style= discord.ButtonStyle.gray):
+
+    async def on_click(self, interaction:discord.Interaction):
+        # party_service :PartyService = interaction.client.container.party_service
+
+        # party_info = await party_service.
+
+        await toast("아직 개발 중인 기능입니다!@!@!",interaction=interaction)
+            
+
+# ===================================================================================
+#  파티 설정
+# ===================================================================================
 class PartySettingModal(BaseModal):
     def __init__(self, title: str = "파티 설정") -> None:
         super().__init__(title=title)
 
+# ===================================================================================
+#  초대 용 유저 목록
+# ===================================================================================
         
 class UserSelectView(BaseLayoutView):
-    def __init__(self, add_member , max_values :int, timeout: float | None = 180) -> None:
+    def __init__(self, party_service: PartyService ,party_id :int ,max_values :int, timeout: float | None = 180) -> None:
         super().__init__(timeout=timeout)
         
         self.selected_member : list = []
+        self.party_service = party_service
+        self.party_id = party_id
         
         # 유저 목록 선택
         user_row = ActionRow()
@@ -202,10 +213,8 @@ class UserSelectView(BaseLayoutView):
         btn_row = ActionRow()
         seleted_btn = Button(label="선택 완료", style= discord.ButtonStyle.success )
         async def seleted_btn_callback(interaction :discord.Interaction):
-            try:
-                await add_member(interaction,self.selected_member)
-            except Exception as e:
-                print(f" [Error] 멤버 추가 중 오류 : {e}")
+
+            await self.add_member(interaction,self.selected_member)
                 
             await toast("파티 초대 완료", interaction=interaction)
         seleted_btn.callback = seleted_btn_callback
@@ -217,5 +226,24 @@ class UserSelectView(BaseLayoutView):
         
         self.add_item(user_row)
         self.add_item(btn_row)
+
+    async def add_member(self, interaction :discord.Interaction, members : list[discord.Member] ):
+
+        member_ids = [member.id for member in members]
         
+        await self.party_service.add_members(self.party_id, member_ids)
+
+        party_info = await self.party_service.get_party_detail(self.party_id)
+
+        new_view = PartyView(party_info)
+
+        if not await refresh_view_with_id(interaction.client, party_info.guild_id, party_info.channel_id,
+                                   party_info.message_id, new_view ):
+            # 메시지가 삭제 된 경우 or 봇의 권한이 없어진 경우 등
+            # 봇이 해당 파티에 더이상 영향을 끼치지 못하면 닫음 처리
+            await self.party_service.close_party(self.party_id)
+            raise BotError("메시지가 삭제되었거나, 봇의 권한이 없습니다.")
+
+        
+
         

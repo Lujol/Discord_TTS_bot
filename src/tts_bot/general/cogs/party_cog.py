@@ -4,9 +4,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from tts_bot.common import NotInServerError, format_time, get_logger, settings
+from tts_bot.common import NotInServerError, get_logger, settings
 from tts_bot.core import TTSBot
-from tts_bot.database.model import Meridiem, PartyInfoDTO
+from tts_bot.database.model import Meridiem, PartyCreateReq, PartyDetail
 
 from ..view import PartyView
 
@@ -38,25 +38,30 @@ class PartyCog(commands.Cog):
         logger.info(f"test: {date}")
         # date 출력 예시 : 2026-12-10
         
-        target_time = await self.party_service.get_date_time(date,meridiem, hour, minute)
+        target_unix_time = await self.party_service.get_unix_time(date,meridiem, hour, minute)
 
-        time_stamp = format_time(target_time)
+        # time_stamp = self.party_service.format_time(target_unix_time)
+
+        party_req : PartyCreateReq = PartyCreateReq(
+                        guild_id= interaction.guild.id ,
+                        channel_id= interaction.channel_id,
+                        leader_id= interaction.user.id ,
+                        game= game,
+                        max_person= person,
+                        start_at= target_unix_time,
+                        detail= detail
+                    )
+        party_id = await self.party_service.add_party(party_req)
+
+        party_info = await self.party_service.get_party_detail(party_id)
         
-        view = PartyView(
-            interaction,
-            PartyInfoDTO(
-                game= game,
-                person= person,
-                meridiem= meridiem,
-                time= time_stamp,
-                detail= detail
-            )
-        )
+        view = PartyView(data= party_info)
 
-        await interaction.response.send_message(view=view)
+        msg = await interaction.response.send_message(view=view)
 
-        # view.message = await interaction.original_response()
-    
+        await self.party_service.set_message_id(party_id, msg.message_id)
+
+    # date 자동완성 
     @party.autocomplete("date")
     async def date_autocomplete(self,interaction: discord.Interaction, current: str ):
         today = datetime.now(settings.time_zone).date()
