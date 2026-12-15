@@ -6,7 +6,7 @@ from discord.ext import commands
 
 from tts_bot.common import NotInServerError, get_logger, settings
 from tts_bot.core import TTSBot
-from tts_bot.database.model import Meridiem, PartyCreateReq, PartyDetail
+from tts_bot.database.model import Meridiem, PartyCreateReq
 
 from ..view import PartyView
 

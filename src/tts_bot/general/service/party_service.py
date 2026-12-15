@@ -1,9 +1,15 @@
 from datetime import date as Date
 from datetime import datetime, time, timedelta
-from tts_bot.common import BotError, settings
-from tts_bot.database.model import Meridiem, PartyCreateReq, PartyState, PartyDetail
-from tts_bot.database.repository import PartyRepository
 
+from tts_bot.common import BotError, settings
+from tts_bot.database.model import (
+    Meridiem,
+    PartyCreateReq,
+    PartyDetail,
+    PartyEditReq,
+    PartyState,
+)
+from tts_bot.database.repository import PartyRepository
 
 
 class PartyService:
@@ -55,6 +61,21 @@ class PartyService:
         await self.party_repository.add_member(party_id,req.leader_id)
 
         return party_id
+
+    async def edit_party(self,party_id : int, req: PartyEditReq):
+        
+        now_unix = int(datetime.now(settings.time_zone).timestamp())
+
+        if req.start_at < now_unix:
+            raise BotError("이미 지난 시간입니다.")
+
+        now_mem_count = await self.party_repository.count_member(party_id=party_id)
+
+        if req.max_person < now_mem_count:
+            raise BotError("현재 인원보다 적은 인원은 설정할 수 없습니다.")
+        
+        await self.party_repository.edit_party(party_id= party_id, party_info= req)
+        
 
     async def get_members(self,party_id :int ) -> list[int]:
         return await self.party_repository.get_members(party_id)

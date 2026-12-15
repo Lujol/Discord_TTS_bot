@@ -1,14 +1,19 @@
+from datetime import datetime
+
 import discord
 from discord.ui import (
     ActionRow,
     Button,
     Container,
     DynamicItem,
+    Label,
     TextDisplay,
+    TextInput,
     UserSelect,
 )
+from pydantic import ValidationError
 
-from tts_bot.common import BotError, format_time, handle_interaction_error
+from tts_bot.common import BotError, format_time, handle_interaction_error, settings
 from tts_bot.common.ui import (
     BaseLayoutView,
     BaseModal,
@@ -16,7 +21,12 @@ from tts_bot.common.ui import (
     refresh_view_with_id,
     toast,
 )
-from tts_bot.database.model import PartyDetail
+from tts_bot.database.model import (
+    PARTY_EDIT_FORM_ERROR,
+    PartyDetail,
+    PartyEditForm,
+    PartyEditReq,
+)
 
 from ..service import PartyService
 
@@ -173,19 +183,61 @@ class PartyMentionButton(BasePartyButton, action="mention", label="멤버 호출
 class PartySettingButton(BasePartyButton, action="setting", label="파티 설정",style= discord.ButtonStyle.gray):
 
     async def on_click(self, interaction:discord.Interaction):
-        # party_service :PartyService = interaction.client.container.party_service
+        party_service :PartyService = interaction.client.container.party_service
+        party_info = await party_service.get_party_detail(self.party_id)
 
-        # party_info = await party_service.
+        if party_info.leader_id != interaction.user.id:
+            raise BotError("파티장만 설정할 수 있습니다.")
+        
+        await interaction.response.send_modal(PartySettingModal(party_service, party_info))
 
-        await toast("아직 개발 중인 기능입니다!@!@!",interaction=interaction)
-            
 
 # ===================================================================================
 #  파티 설정
 # ===================================================================================
 class PartySettingModal(BaseModal):
-    def __init__(self, title: str = "파티 설정") -> None:
-        super().__init__(title=title)
+    def __init__(self, party_service : PartyService, data : PartyDetail) -> None:
+        super().__init__(title="파티 설정")
+
+        self.party_service = party_service
+        self.party_id = data.id
+
+        start = datetime.fromtimestamp(data.start_at, settings.time_zone )
+
+        self.game = TextInput(default= data.game, max_length=50)
+        self.max_person = TextInput(default= str(data.max_person), max_length=3)
+        self.date = TextInput(default= start.strftime("%Y-%m-%d"), placeholder= "YYYY-mm-dd" , max_length= 11)
+        self.time = TextInput(default= start.strftime("%H:%M"), placeholder= "HH:MM" ,max_length=5)
+        self.detail = TextInput(style=discord.TextStyle.paragraph, default=data.detail, required=False)
+
+        self.add_item(Label(text="게임", component= self.game))
+        self.add_item(Label(text="모집 인원", component= self.max_person))
+        self.add_item(Label(text="날짜", component= self.date))
+        self.add_item(Label(text="시간", component= self.time))
+        self.add_item(Label(text="상세", component= self.detail))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        try:
+            form = PartyEditForm(
+                game=self.game.value, max_person=self.max_person.value,
+                date=self.date.value, time=self.time.value, detail=self.detail.value,
+            )
+        except ValidationError as e:
+            fields = dict.fromkeys(err["loc"][0] for err in e.errors())   # 중복 제거, 순서 유지
+            raise BotError("\n".join(PARTY_EDIT_FORM_ERROR[f] for f in fields)) from None
+
+        req = PartyEditReq(
+            game= form.game,
+            max_person= form.max_person,
+
+            start_at= int(datetime.combine(form.date ,form.time, settings.time_zone).timestamp()),
+            detail= form.detail
+        )
+        
+        await self.party_service.edit_party(party_id= self.party_id, req=req)
+        new_party_info = await self.party_service.get_party_detail(party_id=self.party_id)
+
+        await refresh_view_interaction(interaction=interaction, view=PartyView(data=new_party_info))
 
 # ===================================================================================
 #  초대 용 유저 목록
