@@ -20,4 +20,6 @@ RUN poetry install --only main --no-root
 # 소스코드 가져오기
 COPY . .
 
-CMD ["python", "-m","src/tts_bot"]
+ENV PYTHONPATH=/app/src
+
+CMD ["python", "-m","tts_bot"]

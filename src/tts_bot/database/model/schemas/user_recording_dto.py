@@ -1,5 +1,6 @@
-from pydantic import BaseModel
 from discord import SelectOption
+from pydantic import BaseModel
+
 
 class UserRecordingDTO(BaseModel):
     file_name:str

@@ -1,6 +1,9 @@
-from pydantic import BaseModel
 from typing import Optional
-from src.model.vo import VoiceType ,VoiceLanguage,VoiceGender
+
+from pydantic import BaseModel
+
+from tts_bot.database.model import VoiceGender, VoiceLanguage, VoiceType
+
 
 class UserSettingsDTO(BaseModel):
     language :Optional[VoiceLanguage] = VoiceLanguage.KO

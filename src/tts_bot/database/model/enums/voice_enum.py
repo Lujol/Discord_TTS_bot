@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class VoiceType(str, Enum):
     CUSTOM = "custom"
     DEFAULT = "default"
