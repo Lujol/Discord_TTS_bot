@@ -2,6 +2,8 @@ from dataclasses import dataclass
 
 from aiosqlite import Connection
 
+from tts_bot.assistant.service.assistant_service import AssistantService
+from tts_bot.assistant.client import LLMClient
 from tts_bot.common import AudioManager
 from tts_bot.common.config import Config
 from tts_bot.database.repository import *
@@ -30,10 +32,13 @@ class Container:
     elevenlabs_ivc_manager : ElevenlabsIVCManager
     audio_manager : AudioManager
 
+    llm_client:LLMClient
+
     tts_gen_service : TTSGenService
     record_service : RecordService
     tts_trint_service: TTSTrainService
     party_service: PartyService
+    assistant_service : AssistantService
     
 async def build_container(settings : Config) -> Container:
 
@@ -60,6 +65,8 @@ async def build_container(settings : Config) -> Container:
     elevenlabs_ivc_manager = ElevenlabsIVCManager()
 
     audio_manager = AudioManager()
+
+    llm_client = LLMClient(api_key= settings.OPENAI_API_KEY)
     
     tts_gen_service = TTSGenService(audio_manager=audio_manager, 
                                     tts_manager=tts_manager,
@@ -76,7 +83,9 @@ async def build_container(settings : Config) -> Container:
 
     party_service = PartyService(party_repository= party_repository)
 
+    assistant_service = AssistantService(llm_client = llm_client)
+
     return Container(db, setting_repository, channel_repository, voice_repository, recording_repository,
                     info_repository, party_repository, tts_manager,
-                    elevenlabs_ivc_manager, audio_manager, 
-                    tts_gen_service, record_service,tts_trint_service, party_service)
+                    elevenlabs_ivc_manager, audio_manager,llm_client ,
+                    tts_gen_service, record_service,tts_trint_service, party_service, assistant_service)
