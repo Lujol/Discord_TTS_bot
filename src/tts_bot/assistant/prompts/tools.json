@@ -1,0 +1,28 @@
+{
+  "type": "function",
+  "name": "get_chat_history",
+  "description": "현재 채널의 최근 채팅 기록을 가져온다. 사용자가 대화 요약, 정리, '무슨 얘기 했어' 같은 요청을 할 때 사용한다. 기간을 말하지 않으면 1일로 한다.",
+  "strict": true,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "integer",
+        "description": "기간의 숫자. 예: '3시간' → 3, '일주일' → 7, '하루' → 1"
+      },
+      "unit": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day"
+        ],
+        "description": "기간 단위. 시간 단위 요청은 hour, 일/주 단위 요청은 day (일주일 = 7 day)"
+      }
+    },
+    "required": [
+      "amount",
+      "unit"
+    ],
+    "additionalProperties": false
+  }
+}

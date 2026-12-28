@@ -15,6 +15,8 @@ class Config:
     TEST_TOKEN = os.getenv('TEST_TOKEN')
     
     TEST_SERVER_Id = os.getenv('TEST_SERVER')
+
+    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
     
     
     # tts_bot 패키지 폴더 (src/tts_bot)
@@ -60,6 +62,9 @@ class Config:
 
     SCHEMA_PATH = PACKAGE_DIR/"database"/"schema.sql"
 
+    # ------------- prompt / tool ------------- 
+    SYSTEM_PROMPT_PATH = PACKAGE_DIR / "assistant" / "prompts" / "system_prompt.md"
+    TOOL_PATH = PACKAGE_DIR / "assistant" / "prompts" / "tools.json"
     # --------------------------------------------
     RECORD_DIR = DATA_DIR / "record_data"
     # 사용 시 str로 사용하기 위함

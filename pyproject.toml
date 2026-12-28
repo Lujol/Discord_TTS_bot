@@ -21,7 +21,9 @@ dependencies = [
     # 버전 업데이트 될 때 까지는 아래의 라이브러리 사용
     "discord-ext-voice-recv @ git+https://github.com/rdphillips7/discord-ext-voice-recv.git",
     
-    "aiosqlite (>=0.22.1,<0.23.0)"
+    "aiosqlite (>=0.22.1,<0.23.0)",
+    
+    "openai (>=3.76.1,<4.0.0)"
 ]
 
 [tool.poetry]
