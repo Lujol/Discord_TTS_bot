@@ -20,6 +20,7 @@ class TTSBot(commands.Bot):
     def __init__(self, container: Container):
         intents = discord.Intents.default()
         intents.message_content = True 
+        intents.members = True
         
         super().__init__(
             command_prefix="!",  
