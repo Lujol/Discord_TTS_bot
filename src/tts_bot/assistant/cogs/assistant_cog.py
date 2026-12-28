@@ -25,7 +25,7 @@ class AssistantCog(commands.Cog):
         # 3. 호출 여부
         called = (
             self.bot.user in message.mentions
-            or message.content.startswith(("안녕로봇아","안녕로봇" ,"안녕봇"))
+            or message.content.startswith(("안녕로봇아","안녕로봇" ,"안녕봇", "이력서","이력서야"))
         )
         
         if not called:
