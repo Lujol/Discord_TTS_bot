@@ -1,4 +1,4 @@
-from discord import Member, Message
+from discord import Embed, Member, Message
 from discord.ext import commands
 
 from tts_bot.common import get_logger
@@ -31,11 +31,15 @@ class AssistantCog(commands.Cog):
         if not called:
             return
 
-        reply = await message.reply("생각 중..")
+        reply = await message.reply(content="생각 중..", mention_author= False)
         
         try:
             res = await self.assistant_service.handle(message=message)
-            await reply.edit(content = res)
+            embed = Embed(description=res, color=0x66dd66)
+            await reply.edit(content= None, embed=embed)  
+            # await message.reply(content= res, mention_author= False) #1번
+            # await message.channel.send(embed=embed) #2번
+            # await message.channel.send(content= res) #3번
             
         except  BotError as e:
             await reply.edit(content = str(e))
@@ -44,7 +48,6 @@ class AssistantCog(commands.Cog):
         except Exception as e:
             await reply.edit(content = "처리 중 에러가 발생했습니다. 봇 관리자에게 문의해주세요")
             logger.error(f"{message.author.id}",exc_info=e)
-
 
 async def setup(bot):
     await bot.add_cog(AssistantCog(bot))
