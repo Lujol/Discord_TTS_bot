@@ -18,3 +18,5 @@ google_key.json
 Dockerfile
 docker-compose.yml
 .dockerignore
+
+.claude/

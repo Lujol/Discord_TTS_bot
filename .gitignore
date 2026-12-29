@@ -186,3 +186,4 @@ google_key.json
 docker-compose-dev.yml
 메모장.md
 테스트빌드.bat
+.claude/
