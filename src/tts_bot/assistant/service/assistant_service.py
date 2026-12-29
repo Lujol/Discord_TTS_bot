@@ -94,7 +94,7 @@ class AssistantService:
         chain.reverse()                     # 최신 → 과거 순으로 모았으니 시간순으로 뒤집기
         return chain
     
-def message_text(self, m: Message) -> str:
+def message_text(m: Message) -> str:
     """메시지 본문. 봇 답변처럼 내용이 임베드에만 있으면 임베드 description을 사용"""
     text = m.clean_content
     if not text and m.embeds:
