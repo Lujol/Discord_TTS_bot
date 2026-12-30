@@ -31,8 +31,8 @@ class AssistantCog(commands.Cog):
         if not called:
             return
 
-        reply = await message.reply(content="생각 중..", mention_author= False)
-        
+        # reply = await message.reply(content="생각 중..", mention_author= False)
+        reply = await message.channel.send(content="생각 중..")
         try:
             res = await self.assistant_service.handle(message=message)
             embed = Embed(description=res, color=0x66dd66)
