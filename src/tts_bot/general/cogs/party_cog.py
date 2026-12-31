@@ -6,9 +6,11 @@ from discord.ext import commands
 
 from tts_bot.common import NotInServerError, get_logger, settings
 from tts_bot.core import TTSBot
-from tts_bot.database.model import Meridiem, PartyCreateReq
+from tts_bot.database.model import Meridiem, PartyCreateReq, PartyDTO
+from tts_bot.common.ui import toast
 
-from ..view import PartyView
+from ..view import PartyView, PartyListView
+
 
 logger = get_logger(__name__)
 
@@ -76,6 +78,21 @@ class PartyCog(commands.Cog):
             if len(choices) == 25:
                 break
         return choices
+
+    @app_commands.command(name="파티목록", description="현재 서버의 열려있는 파티를 조회")
+    async def get_party_list(self,interaction: discord.Interaction):
+        if not isinstance(interaction.user , discord.Member) or  interaction.guild is None:
+            raise NotInServerError()
+
+        party_list: list[PartyDTO] = await self.party_service.get_party_list(interaction.guild.id)
+
+        if not party_list:
+            return await toast(messege="열려있는 파티가 없어요.", interaction=interaction)
+        party_list = party_list[:25]
+
+        view = PartyListView(party_list= party_list, party_service= self.party_service)
+        await interaction.response.send_message(content="이 서버의 파티 목록입니다. 선택하면 맨 아래로 끌어내려집니다!", view= view, ephemeral= True)
+
 
 async def setup(bot):
     await bot.add_cog(PartyCog(bot))
