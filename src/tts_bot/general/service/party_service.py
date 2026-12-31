@@ -130,3 +130,7 @@ class PartyService:
 
         except Exception as e :
             raise BotError("파티 생성 중 에러가 발생했습니다") from e
+
+    async def get_party_list(self, guild_id: int):
+        return await self.party_repository.get_party_list(guild_id= guild_id)
+

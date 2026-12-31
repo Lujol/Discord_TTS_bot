@@ -2,6 +2,7 @@ from datetime import date as Date
 from datetime import time as Time
 from typing import Self
 
+from discord import SelectOption
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -53,6 +54,13 @@ class PartyDTO(BaseModel):               # db > repo
     status: str
     created_at: int
 
+    def to_select_option(self) -> SelectOption:
+        return SelectOption(
+            label= self.game,
+            value= str(self.id)
+        )
+                
+
 class PartyDetail(BaseModel):           # 파티정보 + 멤버정보
     id: int
     guild_id: int
@@ -73,4 +81,6 @@ class PartyDetail(BaseModel):           # 파티정보 + 멤버정보
     @property
     def remaining_slots(self) -> int:
         return self.max_person - len(self.members)
+
+
 

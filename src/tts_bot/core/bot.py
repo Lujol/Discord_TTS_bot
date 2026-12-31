@@ -11,6 +11,7 @@ from tts_bot.general.view.party_view import (
     PartyJoinButton,
     PartyMentionButton,
     PartySettingButton,
+    PartyResendButton
 )
 
 from .setup import Container
@@ -64,7 +65,7 @@ class TTSBot(commands.Bot):
         # dynamic item 추가 
         # -> 봇 재시작 시 기존에 있던 view, 버튼 등을 동기화
         self.add_dynamic_items(PartyJoinButton, PartyExitButton, PartyInviteButton,
-                       PartyMentionButton, PartySettingButton, PartyDisbandButton)
+                       PartyMentionButton, PartySettingButton, PartyDisbandButton, PartyResendButton)
 
     #  봇이 성공적으로 디스코드에 연결되었을 때
     async def on_ready(self):

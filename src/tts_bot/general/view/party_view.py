@@ -19,6 +19,7 @@ from tts_bot.common.ui import (
     BaseModal,
     refresh_view_interaction,
     refresh_view_with_id,
+    resend_view,
     toast,
 )
 from tts_bot.database.model import (
@@ -77,8 +78,12 @@ class PartyContainer(Container):
         button_row_2.add_item(PartyMentionButton(self.party_id))
         button_row_2.add_item(PartyDisbandButton(self.party_id))
 
+        button_row_3 = ActionRow()
+        button_row_3.add_item(PartyResendButton(self.party_id))
+
         self.add_item(button_row)
         self.add_item(button_row_2)
+        self.add_item(button_row_3)
         
 
 # ===================================================================================
@@ -191,6 +196,21 @@ class PartySettingButton(BasePartyButton, action="setting", label="파티 설정
         
         await interaction.response.send_modal(PartySettingModal(party_service, party_info))
 
+class PartyResendButton(BasePartyButton, action = "resend", label="재전송", style= discord.ButtonStyle.gray):
+    async def on_click(self, interaction):
+        party_service :PartyService = interaction.client.container.party_service
+        party_detail = await party_service.get_party_detail(self.party_id)
+        
+        new_party_view = PartyView(party_detail)
+        new_message_id = await resend_view( client= interaction.client,
+                                    guild_id= party_detail.guild_id,
+                                    channel_id= party_detail.channel_id,
+                                    old_message_id= party_detail.message_id,
+                                    view= new_party_view)
+        
+        await party_service.set_message_id(party_detail.id, new_message_id)
+
+        await toast(messege= "해당 파티를 맨 아래로 내렸어요!", interaction=interaction)
 
 # ===================================================================================
 #  파티 설정
