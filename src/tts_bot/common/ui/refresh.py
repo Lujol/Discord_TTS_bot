@@ -1,4 +1,4 @@
-from discord import Client, Forbidden, NotFound, Interaction
+from discord import Client, Forbidden, NotFound, Interaction, AllowedMentions
 from discord.ui import LayoutView, View
 
 
@@ -34,7 +34,7 @@ async def resend_view(client: Client, guild_id: int, channel_id: int,
     channel = client.get_partial_messageable(id=channel_id, guild_id=guild_id)
 
     # 1. 새 메시지 먼저 전송
-    new_msg = await channel.send(view=view)
+    new_msg = await channel.send(view=view, allowed_mentions=AllowedMentions.none())
 
     # 2. 기존 메시지 삭제 (이미 없거나 권한 없으면 무시)
     if old_message_id is not None:
